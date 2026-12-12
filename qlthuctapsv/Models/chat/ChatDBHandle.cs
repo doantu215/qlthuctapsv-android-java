@@ -13,7 +13,8 @@ namespace qlthuctapsv.Models.chat
 
         public ChatDBHandle(IConfiguration configuration)
         {
-            connectionString = configuration.GetConnectionString("DefaultConnection")
+            connectionString = configuration.GetConnectionString("KetNoiSQL")
+                ?? configuration.GetConnectionString("DefaultConnection")
                 ?? "Server=127.0.0.1;Port=3307;Database=qlthuctapsinhvien;User=root;Password=;";
         }
 
