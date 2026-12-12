@@ -75,11 +75,11 @@ namespace qlthuctapsv.Models.congty.nhanvienthuctap
                 ON td.MaTaiKhoanCongTy = cty.MaTaiKhoanCongTy
             LEFT JOIN DanhMucViTri dm
                 ON td.MaDanhMucViTri = dm.MaDanhMucViTri
-            LEFT JOIN Khoa k
+            LEFT JOIN khoa k
                 ON sv.MaKhoa = k.MaKhoa
-            LEFT JOIN Lop l
+            LEFT JOIN lop l
                 ON sv.MaLop = l.MaLop
-            LEFT JOIN Nganh n
+            LEFT JOIN nganh n
                 ON sv.MaNganh = n.MaNganh
         ";
 
