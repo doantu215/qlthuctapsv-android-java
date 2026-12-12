@@ -1,0 +1,85 @@
+@using Microsoft.AspNetCore.Http
+
+@{
+    // Lấy thông tin tài khoản giáo viên từ Session
+    var maTaiKhoan = Context.Session.GetInt32("MaTaiKhoanGiaoVien");
+    var tenDangNhap = Context.Session.GetString("TenDangNhapGiaoVien");
+
+    // Kiểm tra đăng nhập
+    bool isGiaoVien = maTaiKhoan.HasValue &&
+                      !string.IsNullOrEmpty(tenDangNhap);
+
+    // Nếu chưa đăng nhập thì chuyển về trang đăng nhập
+    if (!isGiaoVien)
+    {
+        Context.Response.Redirect(
+            Url.Action("DangNhap", "taiKhoanGiaoVien")
+            ?? "/taiKhoanGiaoVien/DangNhap"
+        );
+    }
+}
+
+@if (isGiaoVien)
+{
+    <div class="d-flex justify-content-between align-items-center">
+
+        <h5 class="mb-0 fw-bold text-dark">
+            Hệ thống quản lý thực tập sinh viên
+        </h5>
+
+        <div class="dropdown">
+
+            <a href="#"
+               class="d-flex align-items-center text-decoration-none text-dark dropdown-toggle"
+               id="userDropdown"
+               role="button"
+               data-bs-toggle="dropdown"
+               aria-expanded="false">
+
+                <i class="bi bi-person-circle fs-4 me-2"></i>
+
+                <span class="fw-semibold">
+                    @tenDangNhap
+                </span>
+
+            </a>
+
+            <ul class="dropdown-menu dropdown-menu-end shadow"
+                aria-labelledby="userDropdown">
+
+                <li class="px-3 py-2">
+
+                    <div class="small text-muted">
+                        Đăng nhập với
+                    </div>
+
+                    <div class="fw-bold">
+                        @tenDangNhap
+                    </div>
+
+                    <span class="badge bg-primary mt-1">
+                        Giáo viên
+                    </span>
+
+                </li>
+
+                <li>
+                    <hr class="dropdown-divider" />
+                </li>
+
+                <li>
+                    <a class="dropdown-item text-danger"
+                       href="@Url.Action("DangXuat", "taiKhoanGiaoVien")">
+
+                        <i class="bi bi-box-arrow-right me-2"></i>
+                        Đăng xuất
+
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+}

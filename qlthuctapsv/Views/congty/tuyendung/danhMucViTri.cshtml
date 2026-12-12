@@ -1,0 +1,287 @@
+
+@model IEnumerable<qlthuctapsv.Models.congty.tuyendung.danhmucvitri.DanhMucViTriModel>
+
+@{
+    ViewData["Title"] = "Quản lý danh mục vị trí";
+    Layout = "~/Views/congty/layout/layoutcongty.cshtml";
+}
+
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold">
+            <i class="bi bi-briefcase text-primary me-2"></i>
+            Quản lý danh mục vị trí
+        </h5>
+
+        <button type="button" class="btn btn-primary"
+                data-bs-toggle="modal" data-bs-target="#modalThem">
+            <i class="bi bi-plus-circle me-1"></i>
+            Thêm vị trí
+        </button>
+    </div>
+
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Tên vị trí</th>
+                        <th>Mô tả</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th class="text-center" style="width:100px">Chức năng</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model == null || !Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                Chưa có vị trí tuyển dụng.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@item.TenViTri</strong>
+                                </td>
+
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(item.MoTa)
+                                        ? "Chưa có mô tả"
+                                        : item.MoTa)
+                                </td>
+
+                                <td>
+                                    @if (item.TrangThai)
+                                    {
+                                        <span class="text-success">Đang hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-secondary">Ngừng hoạt động</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @item.NgayTao.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td class="text-center">
+                                    <div class="d-flex flex-nowrap justify-content-center gap-1">
+
+                                        <!-- NÚT SỬA -->
+                                        <button type="button"
+                                                class="btn btn-warning btn-sm"
+                                                title="Sửa"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalSua_@item.MaDanhMucViTri">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </button>
+
+                                        <!-- NÚT XÓA -->
+                                        <button type="button"
+                                                class="btn btn-danger btn-sm"
+                                                title="Xóa"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalXoa_@item.MaDanhMucViTri">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- MODAL SỬA -->
+                            <div class="modal fade"
+                                 id="modalSua_@item.MaDanhMucViTri"
+                                 tabindex="-1">
+
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content">
+
+                                        <form asp-action="CapNhat"
+                                              asp-controller="danhMucViTri"
+                                              method="post">
+
+                                            <div class="modal-header bg-warning">
+                                                <h5 class="modal-title">
+                                                    Sửa vị trí tuyển dụng
+                                                </h5>
+
+                                                <button type="button"
+                                                        class="btn-close"
+                                                        data-bs-dismiss="modal"></button>
+                                            </div>
+
+                                            <div class="modal-body">
+
+                                                <input type="hidden"
+                                                       name="MaDanhMucViTri"
+                                                       value="@item.MaDanhMucViTri" />
+
+                                                <div class="mb-3">
+                                                    <label class="form-label">Tên vị trí</label>
+                                                    <input type="text"
+                                                           name="TenViTri"
+                                                           value="@item.TenViTri"
+                                                           class="form-control"
+                                                           required />
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label">Mô tả</label>
+                                                    <textarea name="MoTa"
+                                                              class="form-control"
+                                                              rows="3">@item.MoTa</textarea>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label">Trạng thái</label>
+                                                    <select name="TrangThai" class="form-select">
+                                                        @if (item.TrangThai)
+                                                        {
+                                                            <option value="true" selected>Đang hoạt động</option>
+                                                            <option value="false">Ngừng hoạt động</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="true">Đang hoạt động</option>
+                                                            <option value="false" selected>Ngừng hoạt động</option>
+                                                        }
+                                                    </select>
+                                                </div>
+
+                                            </div>
+
+                                            <div class="modal-footer">
+                                                <button type="button"
+                                                        class="btn btn-secondary"
+                                                        data-bs-dismiss="modal">
+                                                    Hủy
+                                                </button>
+
+                                                <button type="submit" class="btn btn-warning">
+                                                    Cập nhật
+                                                </button>
+                                            </div>
+
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- MODAL XÓA -->
+                            <div class="modal fade"
+                                 id="modalXoa_@item.MaDanhMucViTri"
+                                 tabindex="-1">
+
+                                <div class="modal-dialog modal-dialog-centered modal-sm">
+                                    <div class="modal-content">
+
+                                        <form asp-action="Xoa"
+                                              asp-controller="danhMucViTri"
+                                              method="post">
+
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Xác nhận xóa</h5>
+
+                                                <button type="button"
+                                                        class="btn-close"
+                                                        data-bs-dismiss="modal"></button>
+                                            </div>
+
+                                            <div class="modal-body">
+                                                Bạn có chắc muốn xóa vị trí
+                                                <strong>@item.TenViTri</strong> không?
+
+                                                <input type="hidden"
+                                                       name="maDanhMucViTri"
+                                                       value="@item.MaDanhMucViTri" />
+                                            </div>
+
+                                            <div class="modal-footer">
+                                                <button type="button"
+                                                        class="btn btn-secondary"
+                                                        data-bs-dismiss="modal">
+                                                    Hủy
+                                                </button>
+
+                                                <button type="submit" class="btn btn-danger">
+                                                    Xóa
+                                                </button>
+                                            </div>
+
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL THÊM -->
+<div class="modal fade" id="modalThem" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <form asp-action="Them"
+                  asp-controller="danhMucViTri"
+                  method="post">
+
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Thêm vị trí tuyển dụng</h5>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label class="form-label">Tên vị trí</label>
+                        <input type="text"
+                               name="TenViTri"
+                               class="form-control"
+                               required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Mô tả</label>
+                        <textarea name="MoTa"
+                                  class="form-control"
+                                  rows="3"></textarea>
+                    </div>
+
+                    <input type="hidden" name="TrangThai" value="true" />
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Hủy
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        Lưu
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>

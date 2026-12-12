@@ -1,0 +1,185 @@
+@using qlthuctapsv.Models.congty.danhgia
+@model List<DanhGiaThucTapModel>
+@{
+    Layout = null;
+    var ngayIn = DateTime.Now.ToString("dd/MM/yyyy HH:mm");
+}
+
+@functions {
+    public string TrangThaiText(int tt) => tt switch
+    {
+        1 => "Chờ công ty đánh giá",
+        2 => "Công ty đã đánh giá",
+        3 => "Hoàn thành đánh giá",
+        _ => "Chờ đánh giá"
+    };
+
+    public string FormatDiem(decimal? diem, int duyet)
+    {
+        if (duyet == 1 && diem.HasValue)
+        {
+            return diem.Value.ToString("0.0");
+        }
+        return "-";
+    }
+
+    public string TinhDiemTongKet(decimal? diemCty, int duyetCty, decimal? diemGv, int duyetGv)
+    {
+        if (duyetCty == 1 && diemCty.HasValue && duyetGv == 1 && diemGv.HasValue)
+        {
+            var tb = (diemCty.Value * 0.5m) + (diemGv.Value * 0.5m);
+            return tb.ToString("0.0");
+        }
+        if (duyetGv == 1 && diemGv.HasValue)
+        {
+            return diemGv.Value.ToString("0.0");
+        }
+        return "-";
+    }
+
+    public string XepLoaiKetQua(decimal? diemCty, int duyetCty, decimal? diemGv, int duyetGv)
+    {
+        if (duyetGv == 1 && diemGv.HasValue)
+        {
+            decimal score = diemGv.Value;
+            if (duyetCty == 1 && diemCty.HasValue)
+            {
+                score = (diemCty.Value * 0.5m) + (diemGv.Value * 0.5m);
+            }
+
+            if (score >= 8.5m) return "Giỏi";
+            if (score >= 7.0m) return "Khá";
+            if (score >= 5.5m) return "Trung bình";
+            if (score >= 4.0m) return "Đạt";
+            return "Không đạt";
+        }
+        return "Chưa xét";
+    }
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Bảng tổng hợp kết quả đánh giá thực tập sinh viên</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+        @@media print {
+            .no-print { display: none !important; }
+            body { font-size: 11px; margin: 0; padding: 10mm; }
+            .page-break { page-break-after: always; }
+        }
+        body { font-family: 'Times New Roman', Times, serif; color: #000; padding: 25px; background: #fff; }
+        .header-title { font-size: 13px; font-weight: bold; text-transform: uppercase; }
+        .header-sub { font-size: 12px; font-weight: normal; }
+        .main-title { font-size: 16px; font-weight: bold; text-transform: uppercase; margin-top: 20px; margin-bottom: 5px; text-align: center; }
+        .sub-date { font-size: 12px; font-style: italic; text-align: center; margin-bottom: 15px; }
+        table.table-report { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        table.table-report th, table.table-report td { border: 1px solid #000; padding: 6px 6px; font-size: 11px; vertical-align: middle; }
+        table.table-report th { background-color: #f2f2f2 !important; text-align: center; font-weight: bold; }
+        .signature-box { margin-top: 35px; }
+        .signature-title { font-weight: bold; text-transform: uppercase; font-size: 12px; }
+        .signature-space { height: 75px; }
+    </style>
+</head>
+<body>
+
+    <div class="no-print mb-4 p-3 bg-light border rounded d-flex justify-content-between align-items-center">
+        <div>
+            <i class="bi bi-info-circle text-primary me-2"></i>
+            <span>Bản in sẵn sàng. Bạn có thể nhấn <strong>In bảng điểm / Lưu PDF</strong> hoặc chọn <strong>Save as PDF</strong> trong hộp thoại in.</span>
+        </div>
+        <div class="d-flex gap-2">
+            <button onclick="window.print()" class="btn btn-primary px-3 fw-bold">
+                <i class="bi bi-printer me-1"></i> In bảng điểm / Lưu PDF
+            </button>
+            <button onclick="window.close()" class="btn btn-secondary px-3">
+                Đóng
+            </button>
+        </div>
+    </div>
+
+    <div class="row align-items-start">
+        <div class="col-6 text-center">
+            <div class="header-title">TRƯỜNG ĐẠI HỌC - CỔNG GIÁO VIÊN</div>
+            <div class="header-sub">HỆ THỐNG QUẢN LÝ THỰC TẬP SINH VIÊN</div>
+            <div style="width: 140px; height: 1px; background: #000; margin: 4px auto;"></div>
+        </div>
+        <div class="col-6 text-center">
+            <div class="header-title">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+            <div class="header-sub fw-bold">Độc lập - Tự do - Hạnh phúc</div>
+            <div style="width: 160px; height: 1px; background: #000; margin: 4px auto;"></div>
+        </div>
+    </div>
+
+    <div class="main-title">BẢNG TỔNG HỢP KẾT QUẢ ĐÁNH GIÁ THỰC TẬP SINH VIÊN</div>
+    <div class="sub-date">Thời điểm trích xuất dữ liệu: @ngayIn | Tổng số: @(Model?.Count ?? 0) sinh viên</div>
+
+    <table class="table-report">
+        <thead>
+            <tr>
+                <th style="width: 35px;">STT</th>
+                <th style="width: 80px;">Mã SV</th>
+                <th style="width: 130px;">Họ tên sinh viên</th>
+                <th style="width: 75px;">Lớp</th>
+                <th>Đơn vị thực tập</th>
+                <th style="width: 110px;">Vị trí thực tập</th>
+                <th style="width: 65px;">Điểm Cty</th>
+                <th style="width: 65px;">Điểm GV</th>
+                <th style="width: 65px;">Tổng kết</th>
+                <th style="width: 75px;">Xếp loại</th>
+                <th style="width: 100px;">Trạng thái</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model == null || Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="11" class="text-center py-4">Không có dữ liệu đánh giá thực tập nào.</td>
+                </tr>
+            }
+            else
+            {
+                var stt = 1;
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="text-center">@stt</td>
+                        <td class="text-center">@item.TenDangNhapSinhVien</td>
+                        <td><strong>@item.HoTenSinhVien</strong></td>
+                        <td class="text-center">@item.TenLop</td>
+                        <td>@item.TenCongTy</td>
+                        <td>@item.TenViTri</td>
+                        <td class="text-center">@FormatDiem(item.DiemCongTy, item.TrangThaiDuyetCongTy)</td>
+                        <td class="text-center">@FormatDiem(item.DiemGiaoVien, item.TrangThaiDuyetGiaoVien)</td>
+                        <td class="text-center font-monospace fw-bold">@TinhDiemTongKet(item.DiemCongTy, item.TrangThaiDuyetCongTy, item.DiemGiaoVien, item.TrangThaiDuyetGiaoVien)</td>
+                        <td class="text-center">@XepLoaiKetQua(item.DiemCongTy, item.TrangThaiDuyetCongTy, item.DiemGiaoVien, item.TrangThaiDuyetGiaoVien)</td>
+                        <td class="text-center">@TrangThaiText(item.TrangThai)</td>
+                    </tr>
+                    stt++;
+                }
+            }
+        </tbody>
+    </table>
+
+    <div class="row signature-box">
+        <div class="col-4 text-center">
+            <div class="signature-title">Người lập bảng</div>
+            <div class="signature-space"></div>
+            <div class="fw-bold">Giáo viên phụ trách</div>
+        </div>
+        <div class="col-4 text-center">
+            <div class="signature-title">Trưởng Bộ môn</div>
+            <div class="signature-space"></div>
+            <div class="fw-bold">(Ký và ghi rõ họ tên)</div>
+        </div>
+        <div class="col-4 text-center">
+            <div class="signature-title">Ban Chủ nhiệm Khoa</div>
+            <div class="signature-space"></div>
+            <div class="fw-bold">(Ký tên và đóng dấu)</div>
+        </div>
+    </div>
+
+</body>
+</html>

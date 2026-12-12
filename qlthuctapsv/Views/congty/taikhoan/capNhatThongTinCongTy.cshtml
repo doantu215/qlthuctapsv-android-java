@@ -1,0 +1,450 @@
+@model qlthuctapsv.Models.doanhnghiep.TaiKhoanCongTyModel
+@{
+    ViewData["Title"] = "Cập nhật thông tin Công ty";
+    Layout = "~/Views/congty/layout/layoutcongty.cshtml"; 
+    var activeTab = ViewBag.ActiveTab as string ?? "info";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold m-0 text-dark"><i class="bi bi-building-gear me-2"></i>Quản lý tài khoản Công ty</h4>
+        <div>
+            <!-- Nút Xem chi tiết (Mở Modal) -->
+            <button type="button" class="btn btn-info btn-sm text-white me-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#viewInfoModal">
+                <i class="bi bi-eye me-1"></i> Xem chi tiết
+            </button>
+            <a href="/congty" class="btn btn-outline-secondary btn-sm shadow-sm"><i class="bi bi-arrow-left me-1"></i>Về trang chủ</a>
+        </div>
+    </div>
+
+    <!-- Hiển thị thông báo -->
+    @if (ViewBag.ThongBao != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @ViewBag.ThongBao
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (ViewBag.ThongBaoDoiMatKhau != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @ViewBag.ThongBaoDoiMatKhau
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-lg-9">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white pb-0">
+                    <ul class="nav nav-tabs card-header-tabs" id="myTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link @(activeTab == "info" ? "active" : "") fw-bold" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab">
+                                <i class="bi bi-person-lines-fill me-1"></i> Thông tin chung
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link @(activeTab == "password" ? "active" : "") fw-bold" id="password-tab" data-bs-toggle="tab" data-bs-target="#password" type="button" role="tab">
+                                <i class="bi bi-key me-1"></i> Đổi mật khẩu
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body p-4">
+                    <div class="tab-content" id="myTabContent">
+                        
+                        <!-- TAB 1: THÔNG TIN CHUNG -->
+                        <div class="tab-pane fade @(activeTab == "info" ? "show active" : "")" id="info" role="tabpanel">
+                            @if (ViewBag.LoiCapNhat != null)
+                            {
+                                <div class="alert alert-danger py-2 small mb-3">@ViewBag.LoiCapNhat</div>
+                            }
+                            
+                            <form asp-action="CapNhatThongTin" asp-controller="capNhatThongTinCongTy" method="post" enctype="multipart/form-data">
+                                <input type="hidden" asp-for="MaTaiKhoanCongTy" />
+                                <input type="hidden" asp-for="Logo" />
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small">Tên đăng nhập <span class="text-danger">*</span></label>
+                                        <input asp-for="TenDangNhap" class="form-control" required />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small">Email <span class="text-danger">*</span></label>
+                                        <input asp-for="Email" type="email" class="form-control" required />
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small">Tên công ty <span class="text-danger">*</span></label>
+                                        <input asp-for="TenCongTy" class="form-control" required />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small">Mã số thuế</label>
+                                        <input asp-for="MaSoThue" class="form-control" />
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small">Người đại diện</label>
+                                        <input asp-for="HoTenNguoiDaiDien" class="form-control" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small">Số điện thoại</label>
+                                        <input asp-for="Sdt" class="form-control" />
+                                    </div>
+                                </div>
+
+                                <!-- ĐỊA CHỈ THEO API -->
+                                <hr class="my-3">
+                                <h6 class="fw-bold text-primary mb-3"><i class="bi bi-geo-alt me-1"></i>Địa chỉ</h6>
+                                <div class="row mb-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-bold small">Tỉnh / Thành phố</label>
+                                        <select id="province" name="TenTinh" class="form-select">
+                                            <option value="">-- Chọn Tỉnh/Thành --</option>
+                                        </select>
+                                        <input type="hidden" asp-for="MaTinh" id="maTinh" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-bold small">Phường / Xã</label>
+                                        <select id="ward" name="TenPhuongXa" class="form-select">
+                                            <option value="">-- Chọn Phường/Xã --</option>
+                                        </select>
+                                        <input type="hidden" asp-for="MaPhuongXa" id="maPhuongXa" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-bold small">Địa chỉ chi tiết</label>
+                                        <input asp-for="DiaChiChiTiet" id="diaChiChiTiet" class="form-control" placeholder="VD: Số 123 Nguyễn Huệ" />
+                                    </div>
+                                </div>
+                                <input type="hidden" asp-for="DiaChi" id="diaChiFull" />
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small">Lĩnh vực hoạt động</label>
+                                        <input asp-for="LinhVucHoatDong" class="form-control" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small">Website</label>
+                                        <input asp-for="Website" class="form-control" />
+                                    </div>
+                                </div>
+
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small">Logo Công ty</label>
+                                        <input type="file" asp-for="LogoFile" class="form-control" accept="image/*" />
+                                        @if(!string.IsNullOrEmpty(Model.Logo))
+                                        {
+                                            <div class="mt-2">
+                                                <img src="@Model.Logo" alt="Logo" class="img-thumbnail shadow-sm" style="max-height: 80px; border-radius: 8px;" />
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold small">Mô tả</label>
+                                        <textarea asp-for="MoTa" class="form-control" rows="2"></textarea>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary fw-bold px-4 shadow-sm">
+                                    <i class="bi bi-save me-1"></i> Lưu thay đổi
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- TAB 2: ĐỔI MẬT KHẨU -->
+                        <div class="tab-pane fade @(activeTab == "password" ? "show active" : "")" id="password" role="tabpanel">
+                            @if (ViewBag.LoiDoiMatKhau != null)
+                            {
+                                <div class="alert alert-danger py-2 small mb-3">@ViewBag.LoiDoiMatKhau</div>
+                            }
+                            
+                            <form asp-action="DoiMatKhau" asp-controller="capNhatThongTinCongTy" method="post">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold small">Mật khẩu hiện tại <span class="text-danger">*</span></label>
+                                    <input type="password" name="matKhauCu" class="form-control" required placeholder="Nhập mật khẩu đang dùng" />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold small">Mật khẩu mới <span class="text-danger">*</span></label>
+                                    <input type="password" name="matKhauMoi" class="form-control" required placeholder="Nhập mật khẩu mới" />
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold small">Xác nhận mật khẩu mới <span class="text-danger">*</span></label>
+                                    <input type="password" name="xacNhanMatKhau" class="form-control" required placeholder="Nhập lại mật khẩu mới" />
+                                </div>
+                                <button type="submit" class="btn btn-warning fw-bold px-4 text-dark shadow-sm">
+                                    <i class="bi bi-shield-lock me-1"></i> Đổi mật khẩu
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ĐỊA CHỈ ĐÃ LƯU (Hiển thị phía dưới) -->
+            @if (!string.IsNullOrEmpty(Model.DiaChi))
+            {
+                <div class="card shadow-sm border-0 mt-4">
+                    <div class="card-body">
+                        <h6 class="fw-bold text-muted mb-2"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Địa chỉ hiện tại đang lưu:</h6>
+                        <div class="alert alert-light border py-3 mb-0 shadow-sm" style="border-left: 4px solid #0d6efd !important;">
+                            <strong>@Model.DiaChi</strong>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- MODAL XEM CHI TIẾT THÔNG TIN (Giao diện cân đối) -->
+<div class="modal fade" id="viewInfoModal" tabindex="-1" aria-labelledby="viewInfoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 15px; overflow: hidden;">
+            
+            <!-- Header với ảnh bìa -->
+            <div class="modal-header text-white border-0 position-relative" style="background: linear-gradient(135deg, #0d6efd, #0dcaf0); padding: 20px 30px;">
+                <h5 class="modal-title fw-bold" id="viewInfoModalLabel"><i class="bi bi-building me-2"></i>Hồ sơ Công ty</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <div class="modal-body p-0">
+                <div class="row g-0">
+                    <!-- Cột trái: Avatar & Tên -->
+                    <div class="col-md-4 bg-light text-center p-4 border-end d-flex flex-column align-items-center justify-content-center">
+                        <!-- Ảnh Logo tròn -->
+                        <div class="mb-3 position-relative">
+                            @if (!string.IsNullOrEmpty(Model.Logo))
+                            {
+                                <img src="@Model.Logo" alt="Logo" class="rounded-circle shadow-sm border border-3 border-white object-fit-cover" style="width: 120px; height: 120px;" />
+                            }
+                            else
+                            {
+                                <div class="rounded-circle shadow-sm border border-3 border-white bg-secondary d-flex align-items-center justify-content-center" style="width: 120px; height: 120px;">
+                                    <i class="bi bi-image text-white fs-1"></i>
+                                </div>
+                            }
+                        </div>
+                        <h5 class="fw-bold text-dark mb-1 text-center">@Model.TenCongTy</h5>
+                        <span class="badge bg-primary bg-opacity-10 text-primary mb-3 px-3 py-2 rounded-pill">
+                            @(string.IsNullOrEmpty(Model.LinhVucHoatDong) ? "Chưa cập nhật lĩnh vực" : Model.LinhVucHoatDong)
+                        </span>
+                        
+                        <!-- Trạng thái -->
+                        <div class="d-flex align-items-center text-success small mt-2">
+                            <i class="bi bi-patch-check-fill me-1 fs-5"></i> Đã xác thực
+                        </div>
+                    </div>
+                    
+                    <!-- Cột phải: Chi tiết thông tin -->
+                    <div class="col-md-8 p-4">
+                        <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size: 13px; letter-spacing: 1px;">Thông tin liên hệ & Doanh nghiệp</h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-sm-6 mb-2">
+                                <span class="text-muted small d-block mb-1"><i class="bi bi-hash me-1"></i>Mã số thuế</span>
+                                <span class="fw-semibold text-dark">@(string.IsNullOrEmpty(Model.MaSoThue) ? "Chưa cập nhật" : Model.MaSoThue)</span>
+                            </div>
+                            <div class="col-sm-6 mb-2">
+                                <span class="text-muted small d-block mb-1"><i class="bi bi-person-badge me-1"></i>Người đại diện</span>
+                                <span class="fw-semibold text-dark">@(string.IsNullOrEmpty(Model.HoTenNguoiDaiDien) ? "Chưa cập nhật" : Model.HoTenNguoiDaiDien)</span>
+                            </div>
+                            <div class="col-sm-6 mb-2">
+                                <span class="text-muted small d-block mb-1"><i class="bi bi-envelope me-1"></i>Email</span>
+                                <span class="fw-semibold text-primary">@Model.Email</span>
+                            </div>
+                            <div class="col-sm-6 mb-2">
+                                <span class="text-muted small d-block mb-1"><i class="bi bi-telephone me-1"></i>Số điện thoại</span>
+                                <span class="fw-semibold text-dark">@(string.IsNullOrEmpty(Model.Sdt) ? "Chưa cập nhật" : Model.Sdt)</span>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-3 text-muted opacity-25">
+                        
+                        <div class="mb-3">
+                            <span class="text-muted small d-block mb-1"><i class="bi bi-globe me-1"></i>Website</span>
+                            @if (!string.IsNullOrEmpty(Model.Website))
+                            {
+                                <a href="@Model.Website" target="_blank" class="text-decoration-none text-truncate d-block" style="max-width: 100%;">@Model.Website</a>
+                            }
+                            else
+                            {
+                                <span class="text-dark">Chưa cập nhật</span>
+                            }
+                        </div>
+                        
+                        <div class="mb-3">
+                            <span class="text-muted small d-block mb-1"><i class="bi bi-geo-alt me-1"></i>Địa chỉ</span>
+                            <span class="fw-semibold text-dark">@(string.IsNullOrEmpty(Model.DiaChi) ? "Chưa cập nhật" : Model.DiaChi)</span>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <span class="text-muted small d-block mb-1"><i class="bi bi-file-text me-1"></i>Mô tả</span>
+                            <div class="bg-light p-3 rounded-2" style="font-size: 14px; max-height: 80px; overflow-y: auto;">
+                                @(string.IsNullOrEmpty(Model.MoTa) ? "Chưa cập nhật mô tả." : Model.MoTa)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <div class="modal-footer border-top-0 bg-light p-3">
+                <button type="button" class="btn btn-secondary px-4 rounded-pill" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const provinceSelect = document.getElementById("province");
+        const wardSelect = document.getElementById("ward");
+        const maTinhInput = document.getElementById("maTinh");
+        const maPhuongXaInput = document.getElementById("maPhuongXa");
+        const diaChiChiTietInput = document.getElementById("diaChiChiTiet");
+        const diaChiFullInput = document.getElementById("diaChiFull");
+
+        function updateFullAddress() {
+            let parts = [];
+            if (diaChiChiTietInput.value) parts.push(diaChiChiTietInput.value.trim());
+            if (wardSelect.value) parts.push(wardSelect.value.trim());
+            if (provinceSelect.value) parts.push(provinceSelect.value.trim());
+            diaChiFullInput.value = parts.join(", ");
+        }
+
+        fetch("https://provinces.open-api.vn/api/v2/p/")
+            .then(response => response.json())
+            .then(data => {
+                if (Array.isArray(data)) {
+                    data.forEach(province => {
+                        let option = document.createElement("option");
+                        option.value = province.name;
+                        option.text = province.name;
+                        option.setAttribute("data-code", province.code);
+                        provinceSelect.appendChild(option);
+                    });
+                }
+
+                const currentTinh = "@Model.TenTinh";
+                const currentMaTinh = "@Model.MaTinh";
+                let matched = false;
+
+                if (currentMaTinh) {
+                    for (let i = 0; i < provinceSelect.options.length; i++) {
+                        if (provinceSelect.options[i].getAttribute("data-code") === currentMaTinh) {
+                            provinceSelect.selectedIndex = i;
+                            matched = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!matched && currentTinh) {
+                    const normCurrent = currentTinh.replace(/^(Thành phố|Tỉnh)\s+/i, "").trim().toLowerCase();
+                    for (let i = 0; i < provinceSelect.options.length; i++) {
+                        const opt = provinceSelect.options[i];
+                        if (opt.value === currentTinh) {
+                            provinceSelect.selectedIndex = i;
+                            matched = true;
+                            break;
+                        }
+                        const normOpt = opt.value.replace(/^(Thành phố|Tỉnh)\s+/i, "").trim().toLowerCase();
+                        if (normOpt && normOpt === normCurrent) {
+                            provinceSelect.selectedIndex = i;
+                            matched = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (matched) {
+                    provinceSelect.dispatchEvent(new Event('change'));
+                } else {
+                    updateFullAddress();
+                }
+            })
+            .catch(() => updateFullAddress());
+
+        provinceSelect.addEventListener("change", function () {
+            const selectedOption = this.options[this.selectedIndex];
+            const provinceCode = selectedOption ? selectedOption.getAttribute("data-code") : "";
+            maTinhInput.value = provinceCode || "";
+
+            wardSelect.innerHTML = '<option value="">-- Chọn Phường/Xã --</option>';
+            maPhuongXaInput.value = "";
+
+            if (!provinceCode) {
+                updateFullAddress();
+                return;
+            }
+
+            fetch(`https://provinces.open-api.vn/api/v2/w/?province=${provinceCode}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (Array.isArray(data)) {
+                        data.forEach(ward => {
+                            let option = document.createElement("option");
+                            option.value = ward.name;
+                            option.text = ward.name;
+                            option.setAttribute("data-code", ward.code);
+                            wardSelect.appendChild(option);
+                        });
+                    }
+
+                    const currentPhuong = "@Model.TenPhuongXa";
+                    const currentMaPhuong = "@Model.MaPhuongXa";
+                    let matchedWard = false;
+
+                    if (currentMaPhuong) {
+                        for (let i = 0; i < wardSelect.options.length; i++) {
+                            if (wardSelect.options[i].getAttribute("data-code") === currentMaPhuong) {
+                                wardSelect.selectedIndex = i;
+                                matchedWard = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!matchedWard && currentPhuong) {
+                        const normCurrentW = currentPhuong.replace(/^(Phường|Xã|Thị trấn)\s+/i, "").trim().toLowerCase();
+                        for (let i = 0; i < wardSelect.options.length; i++) {
+                            const opt = wardSelect.options[i];
+                            if (opt.value === currentPhuong) {
+                                wardSelect.selectedIndex = i;
+                                matchedWard = true;
+                                break;
+                            }
+                            const normOptW = opt.value.replace(/^(Phường|Xã|Thị trấn)\s+/i, "").trim().toLowerCase();
+                            if (normOptW && normOptW === normCurrentW) {
+                                wardSelect.selectedIndex = i;
+                                matchedWard = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (wardSelect.selectedIndex > 0) {
+                        const selectedWardOption = wardSelect.options[wardSelect.selectedIndex];
+                        maPhuongXaInput.value = selectedWardOption.getAttribute("data-code") || "";
+                    }
+
+                    updateFullAddress();
+                })
+                .catch(() => updateFullAddress());
+        });
+
+        wardSelect.addEventListener("change", function () {
+            const selectedOption = this.options[this.selectedIndex];
+            maPhuongXaInput.value = selectedOption ? (selectedOption.getAttribute("data-code") || "") : "";
+            updateFullAddress();
+        });
+
+        diaChiChiTietInput.addEventListener("input", updateFullAddress);
+    });
+</script>

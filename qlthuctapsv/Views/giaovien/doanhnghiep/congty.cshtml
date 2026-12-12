@@ -1,0 +1,490 @@
+@model qlthuctapsv.Models.giaovien.doanhnghiep.GiaoVienCongTyViewModel
+@{
+    Layout = "~/Views/giaovien/layout/layoutgiaovien.cshtml";
+    ViewData["Title"] = "Thông tin Công ty";
+}
+
+<style>
+    *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .table tbody tr:hover {
+        background-color: transparent !important;
+    }
+
+    .btn, button, a.btn {
+        transition: none !important;
+        transform: none !important;
+        animation: none !important;
+        box-shadow: none !important;
+    }
+
+    .btn-info,
+    .btn-info:hover,
+    .btn-info:focus,
+    .btn-info:active {
+        background-color: #0dcaf0 !important;
+        border-color: #0dcaf0 !important;
+        color: #ffffff !important;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+
+    .btn-primary,
+    .btn-primary:hover,
+    .btn-primary:focus,
+    .btn-primary:active {
+        background-color: #0d6efd !important;
+        border-color: #0d6efd !important;
+        color: #ffffff !important;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+
+    .btn-outline-secondary,
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus,
+    .btn-outline-secondary:active {
+        background-color: #ffffff !important;
+        border-color: #6c757d !important;
+        color: #6c757d !important;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+</style>
+
+<div class="container-fluid px-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold text-primary mb-1">
+                <i class="bi bi-buildings me-2"></i>Thông tin Doanh Nghiệp
+            </h4>
+            <p class="text-muted mb-0">Theo dõi thông tin chi tiết các công ty và đối tác thực tập</p>
+        </div>
+        <div>
+            <span class="badge bg-primary bg-opacity-10 text-primary fs-6 px-3 py-2 rounded-pill">
+                <i class="bi bi-buildings me-1"></i> <span id="countTongCongTy">@Model.DanhSachCongTy.Count</span> Doanh nghiệp
+            </span>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; overflow: hidden;">
+        <div class="card-header bg-white border-bottom py-3">
+            <h5 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-buildings text-primary me-2"></i>Danh sách Doanh nghiệp
+                <span class="badge bg-primary rounded-pill ms-2 fs-6" id="badgeHeaderCongTy">@Model.DanhSachCongTy.Count</span>
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+            <form method="get" action="/giaovien/cong-ty" class="row g-3 mb-4 align-items-end" id="formLocCongTy">
+                <div class="col-md-5">
+                    <label class="form-label fw-semibold small text-muted">Tìm kiếm công ty</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+                        <input type="text" name="tuKhoaCongTy" value="@Model.TuKhoaCongTy" class="form-control border-start-0" placeholder="Nhập tên công ty hoặc mã số thuế..." />
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small text-muted">Tỉnh / Thành phố</label>
+                    <select name="tinhThanhCongTy" class="form-select">
+                        <option value="">-- Tất cả tỉnh / thành phố --</option>
+                        @foreach (var tinh in Model.DanhSachTinhThanhCongTy)
+                        {
+                            if (Model.TinhThanhCongTy == tinh)
+                            {
+                                <option value="@tinh" selected>@tinh</option>
+                            }
+                            else
+                            {
+                                <option value="@tinh">@tinh</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-3 flex-grow-1">
+                        <i class="bi bi-funnel me-1"></i>Lọc
+                    </button>
+                    <a href="/giaovien/cong-ty" class="btn btn-outline-secondary px-3" title="Đặt lại bộ lọc">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0" id="bangCongTy">
+                    <thead class="table-light">
+                        <tr class="text-secondary small text-uppercase">
+                            <th class="text-center" style="width: 50px;">#</th>
+                            <th style="min-width: 260px;">Doanh nghiệp</th>
+                            <th style="min-width: 140px;">Mã số thuế</th>
+                            <th style="min-width: 160px;">Người đại diện</th>
+                            <th style="min-width: 180px;">Liên hệ</th>
+                            <th style="min-width: 180px;">Tỉnh / Thành phố</th>
+                            <th style="min-width: 140px;">Website</th>
+                            <th class="text-center" style="width: 90px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.DanhSachCongTy != null && Model.DanhSachCongTy.Count > 0)
+                        {
+                            for (int i = 0; i < Model.DanhSachCongTy.Count; i++)
+                            {
+                                var cty = Model.DanhSachCongTy[i];
+                                <tr id="row-congty-@cty.MaTaiKhoanCongTy" data-id="@cty.MaTaiKhoanCongTy">
+                                    <td class="text-center text-muted fw-bold col-stt">@(i + 1)</td>
+                                    <td class="col-doanhnghiep">
+                                        <div class="d-flex align-items-center gap-3">
+                                            @if (!string.IsNullOrEmpty(cty.Logo))
+                                            {
+                                                <img src="@cty.Logo" alt="Logo" class="rounded-circle border object-fit-cover shadow-sm flex-shrink-0" style="width: 48px; height: 48px;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+                                                <div class="rounded-circle bg-light border d-none align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
+                                                    <i class="bi bi-building text-primary fs-5"></i>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 48px; height: 48px;">
+                                                    <i class="bi bi-building text-primary fs-5"></i>
+                                                </div>
+                                            }
+                                            <div>
+                                                <span class="fw-bold text-dark d-block mb-1">@cty.TenCongTy</span>
+                                                <span class="badge bg-primary bg-opacity-10 text-primary small">
+                                                    @(string.IsNullOrEmpty(cty.LinhVucHoatDong) ? "Chưa cập nhật lĩnh vực" : cty.LinhVucHoatDong)
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="col-mst">
+                                        <span class="badge bg-light text-dark border px-2 py-1 font-monospace">
+                                            @(string.IsNullOrEmpty(cty.MaSoThue) ? "Chưa có" : cty.MaSoThue)
+                                        </span>
+                                    </td>
+                                    <td class="col-daidien">
+                                        <span class="fw-semibold text-dark">
+                                            @(string.IsNullOrEmpty(cty.HoTenNguoiDaiDien) ? "Chưa cập nhật" : cty.HoTenNguoiDaiDien)
+                                        </span>
+                                    </td>
+                                    <td class="col-lienhe">
+                                        <div class="small">
+                                            <div class="text-muted mb-1">
+                                                <i class="bi bi-telephone text-primary me-1"></i>@(string.IsNullOrEmpty(cty.Sdt) ? "Chưa có SĐT" : cty.Sdt)
+                                            </div>
+                                            <div class="text-truncate" style="max-width: 170px;">
+                                                <i class="bi bi-envelope text-primary me-1"></i>@cty.Email
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="col-tinh">
+                                        <div>
+                                            <span class="badge bg-secondary bg-opacity-10 text-secondary mb-1">
+                                                @(string.IsNullOrEmpty(cty.TenTinh) ? "Chưa có tỉnh" : cty.TenTinh)
+                                            </span>
+                                            <div class="small text-muted text-truncate" style="max-width: 180px;" title="@cty.DiaChi">
+                                                @(string.IsNullOrEmpty(cty.DiaChi) ? "Chưa cập nhật địa chỉ" : cty.DiaChi)
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="col-website">
+                                        @if (!string.IsNullOrEmpty(cty.Website))
+                                        {
+                                            <a href="@(cty.Website.StartsWith("http") ? cty.Website : "https://" + cty.Website)" target="_blank" class="text-decoration-none small text-truncate d-inline-block" style="max-width: 130px;">
+                                                <i class="bi bi-box-arrow-up-right me-1"></i>@cty.Website
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">---</span>
+                                        }
+                                    </td>
+                                    <td class="text-center col-thaotac">
+                                        <button type="button"
+                                                class="btn btn-sm btn-info text-white btn-xem-congty"
+                                                data-logo="@(cty.Logo ?? "")"
+                                                data-ten="@cty.TenCongTy"
+                                                data-linhvuc="@(cty.LinhVucHoatDong ?? "")"
+                                                data-mst="@(cty.MaSoThue ?? "")"
+                                                data-daidien="@(cty.HoTenNguoiDaiDien ?? "")"
+                                                data-email="@cty.Email"
+                                                data-sdt="@(cty.Sdt ?? "")"
+                                                data-website="@(cty.Website ?? "")"
+                                                data-tentinh="@(cty.TenTinh ?? "")"
+                                                data-diachi="@(cty.DiaChi ?? "")"
+                                                data-mota="@(cty.MoTa ?? "")"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalChiTietCongTy"
+                                                title="Xem chi tiết">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-5">
+                                    <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
+                                    Không tìm thấy doanh nghiệp nào phù hợp với bộ lọc.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalChiTietCongTy" tabindex="-1" aria-labelledby="modalChiTietCongTyLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 15px; overflow: hidden;">
+            <div class="modal-header bg-light border-bottom">
+                <h5 class="modal-title fw-bold" id="modalChiTietCongTyLabel">
+                    <i class="bi bi-eye text-info me-2"></i>Chi tiết thông tin công ty
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                    <img id="modalLogo" src="" alt="Logo" class="rounded-circle border object-fit-cover shadow-sm flex-shrink-0" style="width: 64px; height: 64px; display: none;" onerror="this.style.display='none';document.getElementById('modalLogoPlaceholder').style.display='flex';" />
+                    <div id="modalLogoPlaceholder" class="rounded-circle bg-light border d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 64px; height: 64px;">
+                        <i class="bi bi-building text-primary fs-3"></i>
+                    </div>
+                    <div>
+                        <h5 id="modalTenCongTy" class="fw-bold text-primary mb-1"></h5>
+                        <div class="d-flex align-items-center gap-2">
+                            <span id="modalLinhVuc" class="badge bg-primary bg-opacity-10 text-primary"></span>
+                            <span class="badge bg-success bg-opacity-10 text-success">
+                                <i class="bi bi-patch-check-fill me-1"></i>Đã xác thực
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <strong class="text-muted small d-block mb-1">Mã số thuế</strong>
+                        <span id="modalMaSoThue" class="fw-semibold text-dark fs-6 font-monospace"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <strong class="text-muted small d-block mb-1">Người đại diện</strong>
+                        <span id="modalNguoiDaiDien" class="fw-semibold text-dark fs-6"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <strong class="text-muted small d-block mb-1">Email</strong>
+                        <span id="modalEmail" class="fw-semibold text-primary fs-6"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <strong class="text-muted small d-block mb-1">Số điện thoại</strong>
+                        <span id="modalSdt" class="fw-semibold text-dark fs-6"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <strong class="text-muted small d-block mb-1">Tỉnh / Thành phố</strong>
+                        <span id="modalTenTinh" class="badge bg-secondary bg-opacity-10 text-secondary fs-6"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <strong class="text-muted small d-block mb-1">Website</strong>
+                        <a id="modalWebsite" href="#" target="_blank" class="text-decoration-none text-truncate d-block"></a>
+                        <span id="modalWebsiteEmpty" class="text-dark">Chưa cập nhật</span>
+                    </div>
+
+                    <div class="col-12">
+                        <strong class="text-muted small d-block mb-1">Địa chỉ chi tiết</strong>
+                        <p id="modalDiaChi" class="border rounded p-3 mt-1 text-break bg-light mb-0"></p>
+                    </div>
+
+                    <div class="col-12">
+                        <strong class="text-muted small d-block mb-1">Mô tả công ty</strong>
+                        <div id="modalMoTa" class="border rounded p-3 mt-1 bg-light" style="white-space: pre-line; min-height: 70px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer bg-light border-top">
+                <button type="button" class="btn btn-secondary px-4 rounded-pill" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.addEventListener("click", function (e) {
+                var btn = e.target.closest(".btn-xem-congty");
+                if (!btn) return;
+
+                var logo = btn.getAttribute("data-logo");
+                var img = document.getElementById("modalLogo");
+                var placeholder = document.getElementById("modalLogoPlaceholder");
+
+                if (logo && logo.trim() !== "") {
+                    img.src = logo;
+                    img.style.display = "block";
+                    placeholder.style.display = "none";
+                } else {
+                    img.style.display = "none";
+                    placeholder.style.display = "flex";
+                }
+
+                document.getElementById("modalTenCongTy").textContent = btn.getAttribute("data-ten") || "Chưa cập nhật";
+                document.getElementById("modalLinhVuc").textContent = btn.getAttribute("data-linhvuc") || "Chưa cập nhật lĩnh vực";
+                document.getElementById("modalMaSoThue").textContent = btn.getAttribute("data-mst") || "Chưa cập nhật";
+                document.getElementById("modalNguoiDaiDien").textContent = btn.getAttribute("data-daidien") || "Chưa cập nhật";
+                document.getElementById("modalEmail").textContent = btn.getAttribute("data-email") || "Chưa cập nhật";
+                document.getElementById("modalSdt").textContent = btn.getAttribute("data-sdt") || "Chưa cập nhật";
+                document.getElementById("modalTenTinh").textContent = btn.getAttribute("data-tentinh") || "Chưa có tỉnh";
+
+                var website = btn.getAttribute("data-website");
+                var linkElem = document.getElementById("modalWebsite");
+                var emptyElem = document.getElementById("modalWebsiteEmpty");
+
+                if (website && website.trim() !== "") {
+                    linkElem.href = website.startsWith("http") ? website : "https://" + website;
+                    linkElem.textContent = website;
+                    linkElem.style.display = "block";
+                    emptyElem.style.display = "none";
+                } else {
+                    linkElem.style.display = "none";
+                    emptyElem.style.display = "block";
+                }
+
+                document.getElementById("modalDiaChi").textContent = btn.getAttribute("data-diachi") || "Chưa cập nhật";
+                document.getElementById("modalMoTa").textContent = btn.getAttribute("data-mota") || "Chưa cập nhật mô tả.";
+            });
+
+            function capNhatDongCongTy(item) {
+                var tr = document.getElementById("row-congty-" + item.id);
+                if (!tr) {
+                    var tbody = document.querySelector("#bangCongTy tbody");
+                    if (tbody) {
+                        var emptyRow = tbody.querySelector("td[colspan]");
+                        if (emptyRow) emptyRow.closest("tr").remove();
+                        var stt = tbody.querySelectorAll("tr").length + 1;
+                        tr = document.createElement("tr");
+                        tr.id = "row-congty-" + item.id;
+                        tr.setAttribute("data-id", item.id);
+                        tr.innerHTML = '<td class="text-center text-muted fw-bold col-stt">' + stt + '</td>' +
+                            '<td class="col-doanhnghiep"></td>' +
+                            '<td class="col-mst"></td>' +
+                            '<td class="col-daidien"></td>' +
+                            '<td class="col-lienhe"></td>' +
+                            '<td class="col-tinh"></td>' +
+                            '<td class="col-website"></td>' +
+                            '<td class="text-center col-thaotac"></td>';
+                        tbody.appendChild(tr);
+                    }
+                }
+                if (!tr) return;
+
+                var tdDoanhNghiep = tr.querySelector(".col-doanhnghiep");
+                if (tdDoanhNghiep) {
+                    var logoHtml = (item.logo && item.logo.trim() !== "")
+                        ? '<img src="' + item.logo + '" alt="Logo" class="rounded-circle border object-fit-cover shadow-sm flex-shrink-0" style="width: 48px; height: 48px;" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" />' +
+                          '<div class="rounded-circle bg-light border d-none align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;"><i class="bi bi-building text-primary fs-5"></i></div>'
+                        : '<div class="rounded-circle bg-light border d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 48px; height: 48px;"><i class="bi bi-building text-primary fs-5"></i></div>';
+                    var linhVucText = (item.linhVuc && item.linhVuc.trim() !== "") ? item.linhVuc : "Chưa cập nhật lĩnh vực";
+                    tdDoanhNghiep.innerHTML = '<div class="d-flex align-items-center gap-3">' +
+                        logoHtml +
+                        '<div><span class="fw-bold text-dark d-block mb-1">' + item.tenCongTy + '</span>' +
+                        '<span class="badge bg-primary bg-opacity-10 text-primary small">' + linhVucText + '</span></div></div>';
+                }
+
+                var tdMst = tr.querySelector(".col-mst");
+                if (tdMst) {
+                    var mstText = (item.maSoThue && item.maSoThue.trim() !== "") ? item.maSoThue : "Chưa có";
+                    tdMst.innerHTML = '<span class="badge bg-light text-dark border px-2 py-1 font-monospace">' + mstText + '</span>';
+                }
+
+                var tdDaiDien = tr.querySelector(".col-daidien");
+                if (tdDaiDien) {
+                    var ddText = (item.nguoiDaiDien && item.nguoiDaiDien.trim() !== "") ? item.nguoiDaiDien : "Chưa cập nhật";
+                    tdDaiDien.innerHTML = '<span class="fw-semibold text-dark">' + ddText + '</span>';
+                }
+
+                var tdLienHe = tr.querySelector(".col-lienhe");
+                if (tdLienHe) {
+                    var sdtText = (item.sdt && item.sdt.trim() !== "") ? item.sdt : "Chưa có SĐT";
+                    tdLienHe.innerHTML = '<div class="small"><div class="text-muted mb-1"><i class="bi bi-telephone text-primary me-1"></i>' + sdtText + '</div>' +
+                        '<div class="text-truncate" style="max-width: 170px;"><i class="bi bi-envelope text-primary me-1"></i>' + (item.email || "") + '</div></div>';
+                }
+
+                var tdTinh = tr.querySelector(".col-tinh");
+                if (tdTinh) {
+                    var tinhText = (item.tenTinh && item.tenTinh.trim() !== "") ? item.tenTinh : "Chưa có tỉnh";
+                    var diaChiText = (item.diaChi && item.diaChi.trim() !== "") ? item.diaChi : "Chưa cập nhật địa chỉ";
+                    tdTinh.innerHTML = '<div><span class="badge bg-secondary bg-opacity-10 text-secondary mb-1">' + tinhText + '</span>' +
+                        '<div class="small text-muted text-truncate" style="max-width: 180px;" title="' + diaChiText + '">' + diaChiText + '</div></div>';
+                }
+
+                var tdWebsite = tr.querySelector(".col-website");
+                if (tdWebsite) {
+                    if (item.website && item.website.trim() !== "") {
+                        var href = item.website.startsWith("http") ? item.website : "https://" + item.website;
+                        tdWebsite.innerHTML = '<a href="' + href + '" target="_blank" class="text-decoration-none small text-truncate d-inline-block" style="max-width: 130px;"><i class="bi bi-box-arrow-up-right me-1"></i>' + item.website + '</a>';
+                    } else {
+                        tdWebsite.innerHTML = '<span class="text-muted small">---</span>';
+                    }
+                }
+
+                var tdThaoTac = tr.querySelector(".col-thaotac");
+                if (tdThaoTac) {
+                    tdThaoTac.innerHTML = '<button type="button" class="btn btn-sm btn-info text-white btn-xem-congty" ' +
+                        'data-logo="' + (item.logo || "") + '" ' +
+                        'data-ten="' + (item.tenCongTy || "") + '" ' +
+                        'data-linhvuc="' + (item.linhVuc || "") + '" ' +
+                        'data-mst="' + (item.maSoThue || "") + '" ' +
+                        'data-daidien="' + (item.nguoiDaiDien || "") + '" ' +
+                        'data-email="' + (item.email || "") + '" ' +
+                        'data-sdt="' + (item.sdt || "") + '" ' +
+                        'data-website="' + (item.website || "") + '" ' +
+                        'data-tentinh="' + (item.tenTinh || "") + '" ' +
+                        'data-diachi="' + (item.diaChi || "") + '" ' +
+                        'data-mota="' + (item.moTa || "") + '" ' +
+                        'data-bs-toggle="modal" data-bs-target="#modalChiTietCongTy" title="Xem chi tiết">' +
+                        '<i class="bi bi-eye"></i></button>';
+                }
+            }
+
+            setInterval(function () {
+                var url = "/giaovien/cong-ty/api/kiem-tra-cap-nhat" + window.location.search;
+                fetch(url)
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (res.success && Array.isArray(res.data)) {
+                            var currentIds = res.data.map(function (x) { return x.id; });
+                            document.querySelectorAll("#bangCongTy tbody tr[data-id]").forEach(function (row) {
+                                var rowId = parseInt(row.getAttribute("data-id"));
+                                if (!currentIds.includes(rowId)) {
+                                    row.remove();
+                                }
+                            });
+                            res.data.forEach(function (item) {
+                                capNhatDongCongTy(item);
+                            });
+                            var countEl1 = document.getElementById("countTongCongTy");
+                            var countEl2 = document.getElementById("badgeHeaderCongTy");
+                            if (countEl1) countEl1.textContent = res.data.length;
+                            if (countEl2) countEl2.textContent = res.data.length;
+                        }
+                    })
+                    .catch(function () {});
+            }, 2000);
+        });
+    </script>
+}

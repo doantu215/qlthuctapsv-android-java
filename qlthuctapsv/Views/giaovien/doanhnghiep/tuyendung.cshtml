@@ -1,0 +1,482 @@
+@model qlthuctapsv.Models.giaovien.doanhnghiep.GiaoVienTuyenDungViewModel
+@{
+    Layout = "~/Views/giaovien/layout/layoutgiaovien.cshtml";
+    ViewData["Title"] = "Tin tuyển dụng";
+}
+
+<style>
+    *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .table tbody tr:hover {
+        background-color: transparent !important;
+    }
+
+    .btn, button, a.btn {
+        transition: none !important;
+        transform: none !important;
+        animation: none !important;
+        box-shadow: none !important;
+    }
+
+    .btn-info,
+    .btn-info:hover,
+    .btn-info:focus,
+    .btn-info:active {
+        background-color: #0dcaf0 !important;
+        border-color: #0dcaf0 !important;
+        color: #ffffff !important;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+
+    .btn-success,
+    .btn-success:hover,
+    .btn-success:focus,
+    .btn-success:active {
+        background-color: #198754 !important;
+        border-color: #198754 !important;
+        color: #ffffff !important;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+
+    .btn-outline-secondary,
+    .btn-outline-secondary:hover,
+    .btn-outline-secondary:focus,
+    .btn-outline-secondary:active {
+        background-color: #ffffff !important;
+        border-color: #6c757d !important;
+        color: #6c757d !important;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+</style>
+
+<div class="container-fluid px-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold text-success mb-1">
+                <i class="bi bi-briefcase me-2"></i>Tin Tuyển Dụng
+            </h4>
+            <p class="text-muted mb-0">Theo dõi thông tin các tin tuyển dụng thực tập từ các công ty đối tác</p>
+        </div>
+        <div>
+            <span class="badge bg-success bg-opacity-10 text-success fs-6 px-3 py-2 rounded-pill">
+                <i class="bi bi-briefcase me-1"></i> <span id="countTongTuyenDung">@Model.DanhSachTuyenDung.Count</span> Tin tuyển dụng
+            </span>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; overflow: hidden;">
+        <div class="card-header bg-white border-bottom py-3">
+            <h5 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-briefcase text-success me-2"></i>Danh sách Tin tuyển dụng
+                <span class="badge bg-success rounded-pill ms-2 fs-6" id="badgeHeaderTuyenDung">@Model.DanhSachTuyenDung.Count</span>
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+            <form method="get" action="/giaovien/tuyen-dung" class="row g-3 mb-4 align-items-end" id="formLocTuyenDung">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold small text-muted">Tìm kiếm tin tuyển dụng</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+                        <input type="text" name="tuKhoaTuyenDung" value="@Model.TuKhoaTuyenDung" class="form-control border-start-0" placeholder="Nhập tên công ty hoặc tiêu đề..." />
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold small text-muted">Vị trí thực tập</label>
+                    <select name="viTriTuyenDung" class="form-select">
+                        <option value="">-- Tất cả vị trí --</option>
+                        @foreach (var vt in Model.DanhSachViTri)
+                        {
+                            if (Model.ViTriTuyenDung == vt)
+                            {
+                                <option value="@vt" selected>@vt</option>
+                            }
+                            else
+                            {
+                                <option value="@vt">@vt</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold small text-muted">Tỉnh / Thành phố</label>
+                    <select name="tinhThanhTuyenDung" class="form-select">
+                        <option value="">-- Tất cả tỉnh / thành phố --</option>
+                        @foreach (var tinh in Model.DanhSachTinhThanhTuyenDung)
+                        {
+                            if (Model.TinhThanhTuyenDung == tinh)
+                            {
+                                <option value="@tinh" selected>@tinh</option>
+                            }
+                            else
+                            {
+                                <option value="@tinh">@tinh</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-success text-white px-3 flex-grow-1">
+                        <i class="bi bi-funnel me-1"></i>Lọc
+                    </button>
+                    <a href="/giaovien/tuyen-dung" class="btn btn-outline-secondary px-3" title="Đặt lại bộ lọc">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </a>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0" id="bangTuyenDung">
+                    <thead class="table-light">
+                        <tr class="text-secondary small text-uppercase">
+                            <th class="text-center" style="width: 50px;">#</th>
+                            <th style="min-width: 220px;">Tiêu đề tuyển dụng</th>
+                            <th style="min-width: 180px;">Doanh nghiệp</th>
+                            <th style="min-width: 140px;">Vị trí</th>
+                            <th class="text-center" style="width: 100px;">Số lượng</th>
+                            <th style="min-width: 120px;">Mức lương</th>
+                            <th style="min-width: 180px;">Địa điểm</th>
+                            <th style="min-width: 120px;">Hạn nộp</th>
+                            <th class="text-center" style="width: 110px;">Trạng thái</th>
+                            <th style="min-width: 110px;">Ngày đăng</th>
+                            <th class="text-center" style="width: 90px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.DanhSachTuyenDung != null && Model.DanhSachTuyenDung.Count > 0)
+                        {
+                            for (int i = 0; i < Model.DanhSachTuyenDung.Count; i++)
+                            {
+                                var tin = Model.DanhSachTuyenDung[i];
+                                <tr id="row-tuyendung-@tin.MaTinTuyenDung" data-id="@tin.MaTinTuyenDung">
+                                    <td class="text-center text-muted fw-bold col-stt">@(i + 1)</td>
+                                    <td class="col-tieude">
+                                        <span class="fw-bold text-primary d-block mb-1">@tin.TieuDe</span>
+                                    </td>
+                                    <td class="col-doanhnghiep">
+                                        <div class="fw-semibold text-dark">
+                                            <i class="bi bi-building me-1 text-muted"></i>@tin.TenCongTy
+                                        </div>
+                                    </td>
+                                    <td class="col-vitri">
+                                        <span class="badge bg-info bg-opacity-10 text-dark px-2 py-1">
+                                            @tin.TenViTri
+                                        </span>
+                                    </td>
+                                    <td class="text-center col-soluong">
+                                        @if (tin.SoLuong <= 0)
+                                        {
+                                            <span class="badge bg-danger">Hết số lượng</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-primary bg-opacity-10 text-primary fw-bold px-2 py-1">@tin.SoLuong</span>
+                                        }
+                                    </td>
+                                    <td class="col-mucluong">
+                                        <span class="text-dark small">@(string.IsNullOrEmpty(tin.MucLuong) ? "Thỏa thuận" : tin.MucLuong)</span>
+                                    </td>
+                                    <td class="col-diadiem">
+                                        <div class="small text-muted text-truncate" style="max-width: 180px;" title="@tin.DiaDiem">
+                                            <i class="bi bi-geo-alt text-danger me-1"></i>@(string.IsNullOrEmpty(tin.DiaDiem) ? "Chưa có" : tin.DiaDiem)
+                                        </div>
+                                    </td>
+                                    <td class="col-hannop">
+                                        <span class="small">@(tin.HanNopHoSo.HasValue ? tin.HanNopHoSo.Value.ToString("dd/MM/yyyy") : "Không giới hạn")</span>
+                                    </td>
+                                    <td class="text-center col-trangthai">
+                                        @if (tin.TrangThai)
+                                        {
+                                            <span class="badge bg-success">Đang tuyển</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Đã tắt</span>
+                                        }
+                                    </td>
+                                    <td class="col-ngaydang">
+                                        <span class="small text-muted">@tin.NgayDang.ToString("dd/MM/yyyy")</span>
+                                    </td>
+                                    <td class="text-center col-thaotac">
+                                        <button type="button"
+                                                class="btn btn-sm btn-info text-white btn-xem-tuyendung"
+                                                data-tieude="@tin.TieuDe"
+                                                data-congty="@tin.TenCongTy"
+                                                data-vitri="@tin.TenViTri"
+                                                data-soluong="@tin.SoLuong"
+                                                data-mucluong="@(string.IsNullOrEmpty(tin.MucLuong) ? "Thỏa thuận" : tin.MucLuong)"
+                                                data-diadiem="@(string.IsNullOrEmpty(tin.DiaDiem) ? "Chưa cập nhật địa điểm" : tin.DiaDiem)"
+                                                data-hannop="@(tin.HanNopHoSo?.ToString("dd/MM/yyyy") ?? "Không giới hạn")"
+                                                data-trangthai="@(tin.TrangThai ? "True" : "False")"
+                                                data-ngaydang="@tin.NgayDang.ToString("dd/MM/yyyy")"
+                                                data-mota="@(tin.MoTaCongViec ?? "")"
+                                                data-yeucau="@(tin.YeuCau ?? "")"
+                                                data-quyenloi="@(tin.QuyenLoi ?? "")"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalChiTietTuyenDung"
+                                                title="Xem chi tiết">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="11" class="text-center text-muted py-5">
+                                    <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
+                                    Không tìm thấy tin tuyển dụng nào phù hợp với bộ lọc.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalChiTietTuyenDung" tabindex="-1" aria-labelledby="modalChiTietTuyenDungLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 15px; overflow: hidden;">
+            <div class="modal-header bg-light border-bottom">
+                <h5 class="modal-title fw-bold" id="modalChiTietTuyenDungLabel">
+                    <i class="bi bi-eye text-info me-2"></i>Chi tiết tin tuyển dụng
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <h5 id="xemTieuDe" class="fw-bold text-primary mb-3"></h5>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <strong class="text-muted small d-block mb-1">Doanh nghiệp</strong>
+                        <span id="xemCongTy" class="fw-bold text-dark fs-6"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <strong class="text-muted small d-block mb-1">Vị trí tuyển dụng</strong>
+                        <span id="xemViTri" class="badge bg-info text-dark px-3 py-2 fs-6"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <strong class="text-muted small d-block mb-1">Số lượng tuyển</strong>
+                        <span id="xemSoLuong" class="fw-bold text-primary fs-6"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <strong class="text-muted small d-block mb-1">Mức lương</strong>
+                        <span id="xemMucLuong" class="fw-semibold text-dark fs-6"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <strong class="text-muted small d-block mb-1">Địa điểm công ty</strong>
+                        <p id="xemDiaDiem" class="border rounded p-3 mt-1 text-break bg-light mb-0"></p>
+                    </div>
+
+                    <div class="col-md-4">
+                        <strong class="text-muted small d-block mb-1">Hạn nộp hồ sơ</strong>
+                        <span id="xemHanNop" class="fw-semibold text-dark"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <strong class="text-muted small d-block mb-1">Trạng thái</strong>
+                        <span id="xemTrangThai"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <strong class="text-muted small d-block mb-1">Ngày đăng</strong>
+                        <span id="xemNgayDang" class="text-muted"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <strong class="text-muted small d-block mb-1">Mô tả công việc</strong>
+                        <div id="xemMoTa" class="border rounded p-3 mt-1 bg-light" style="white-space: pre-line; min-height: 70px;"></div>
+                    </div>
+
+                    <div class="col-12">
+                        <strong class="text-muted small d-block mb-1">Yêu cầu ứng viên</strong>
+                        <div id="xemYeuCau" class="border rounded p-3 mt-1 bg-light" style="white-space: pre-line; min-height: 70px;"></div>
+                    </div>
+
+                    <div class="col-12">
+                        <strong class="text-muted small d-block mb-1">Quyền lợi</strong>
+                        <div id="xemQuyenLoi" class="border rounded p-3 mt-1 bg-light" style="white-space: pre-line; min-height: 70px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer bg-light border-top">
+                <button type="button" class="btn btn-secondary px-4 rounded-pill" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.addEventListener("click", function (e) {
+                var btn = e.target.closest(".btn-xem-tuyendung");
+                if (!btn) return;
+
+                document.getElementById("xemTieuDe").textContent = btn.getAttribute("data-tieude") || "";
+                document.getElementById("xemCongTy").textContent = btn.getAttribute("data-congty") || "";
+                document.getElementById("xemViTri").textContent = btn.getAttribute("data-vitri") || "";
+                document.getElementById("xemSoLuong").textContent = btn.getAttribute("data-soluong") || "0";
+                document.getElementById("xemMucLuong").textContent = btn.getAttribute("data-mucluong") || "Thỏa thuận";
+                document.getElementById("xemDiaDiem").textContent = btn.getAttribute("data-diadiem") || "Chưa cập nhật";
+                document.getElementById("xemHanNop").textContent = btn.getAttribute("data-hannop") || "Không giới hạn";
+
+                var trangThai = btn.getAttribute("data-trangthai");
+                document.getElementById("xemTrangThai").innerHTML = trangThai === "True"
+                    ? '<span class="badge bg-success">Đang tuyển</span>'
+                    : '<span class="badge bg-secondary">Đã tắt</span>';
+
+                document.getElementById("xemNgayDang").textContent = btn.getAttribute("data-ngaydang") || "";
+                document.getElementById("xemMoTa").textContent = btn.getAttribute("data-mota") || "Chưa có mô tả công việc.";
+                document.getElementById("xemYeuCau").textContent = btn.getAttribute("data-yeucau") || "Chưa có yêu cầu.";
+                document.getElementById("xemQuyenLoi").textContent = btn.getAttribute("data-quyenloi") || "Chưa có quyền lợi.";
+            });
+
+            function capNhatDongTuyenDung(item) {
+                var tr = document.getElementById("row-tuyendung-" + item.id);
+                if (!tr) {
+                    var tbody = document.querySelector("#bangTuyenDung tbody");
+                    if (tbody) {
+                        var emptyRow = tbody.querySelector("td[colspan]");
+                        if (emptyRow) emptyRow.closest("tr").remove();
+                        var stt = tbody.querySelectorAll("tr").length + 1;
+                        tr = document.createElement("tr");
+                        tr.id = "row-tuyendung-" + item.id;
+                        tr.setAttribute("data-id", item.id);
+                        tr.innerHTML = '<td class="text-center text-muted fw-bold col-stt">' + stt + '</td>' +
+                            '<td class="col-tieude"></td>' +
+                            '<td class="col-doanhnghiep"></td>' +
+                            '<td class="col-vitri"></td>' +
+                            '<td class="text-center col-soluong"></td>' +
+                            '<td class="col-mucluong"></td>' +
+                            '<td class="col-diadiem"></td>' +
+                            '<td class="col-hannop"></td>' +
+                            '<td class="text-center col-trangthai"></td>' +
+                            '<td class="col-ngaydang"></td>' +
+                            '<td class="text-center col-thaotac"></td>';
+                        tbody.appendChild(tr);
+                    }
+                }
+                if (!tr) return;
+
+                var tdTieuDe = tr.querySelector(".col-tieude");
+                if (tdTieuDe) {
+                    tdTieuDe.innerHTML = '<span class="fw-bold text-primary d-block mb-1">' + item.tieuDe + '</span>';
+                }
+
+                var tdDoanhNghiep = tr.querySelector(".col-doanhnghiep");
+                if (tdDoanhNghiep) {
+                    tdDoanhNghiep.innerHTML = '<div class="fw-semibold text-dark"><i class="bi bi-building me-1 text-muted"></i>' + item.tenCongTy + '</div>';
+                }
+
+                var tdViTri = tr.querySelector(".col-vitri");
+                if (tdViTri) {
+                    tdViTri.innerHTML = '<span class="badge bg-info bg-opacity-10 text-dark px-2 py-1">' + item.tenViTri + '</span>';
+                }
+
+                var tdSoLuong = tr.querySelector(".col-soluong");
+                if (tdSoLuong) {
+                    if (item.soLuong <= 0) {
+                        tdSoLuong.innerHTML = '<span class="badge bg-danger">Hết số lượng</span>';
+                    } else {
+                        tdSoLuong.innerHTML = '<span class="badge bg-primary bg-opacity-10 text-primary fw-bold px-2 py-1">' + item.soLuong + '</span>';
+                    }
+                }
+
+                var tdMucLuong = tr.querySelector(".col-mucluong");
+                if (tdMucLuong) {
+                    var luongText = (item.mucLuong && item.mucLuong.trim() !== "") ? item.mucLuong : "Thỏa thuận";
+                    tdMucLuong.innerHTML = '<span class="text-dark small">' + luongText + '</span>';
+                }
+
+                var tdDiaDiem = tr.querySelector(".col-diadiem");
+                if (tdDiaDiem) {
+                    var diaDiemText = (item.diaDiem && item.diaDiem.trim() !== "") ? item.diaDiem : "Chưa có";
+                    tdDiaDiem.innerHTML = '<div class="small text-muted text-truncate" style="max-width: 180px;" title="' + diaDiemText + '"><i class="bi bi-geo-alt text-danger me-1"></i>' + diaDiemText + '</div>';
+                }
+
+                var tdHanNop = tr.querySelector(".col-hannop");
+                if (tdHanNop) {
+                    var hanText = (item.hanNop && item.hanNop.trim() !== "") ? item.hanNop : "Không giới hạn";
+                    tdHanNop.innerHTML = '<span class="small">' + hanText + '</span>';
+                }
+
+                var tdTrangThai = tr.querySelector(".col-trangthai");
+                if (tdTrangThai) {
+                    tdTrangThai.innerHTML = item.trangThai
+                        ? '<span class="badge bg-success">Đang tuyển</span>'
+                        : '<span class="badge bg-secondary">Đã tắt</span>';
+                }
+
+                var tdNgayDang = tr.querySelector(".col-ngaydang");
+                if (tdNgayDang) {
+                    tdNgayDang.innerHTML = '<span class="small text-muted">' + (item.ngayDang || "") + '</span>';
+                }
+
+                var tdThaoTac = tr.querySelector(".col-thaotac");
+                if (tdThaoTac) {
+                    tdThaoTac.innerHTML = '<button type="button" class="btn btn-sm btn-info text-white btn-xem-tuyendung" ' +
+                        'data-tieude="' + (item.tieuDe || "") + '" ' +
+                        'data-congty="' + (item.tenCongTy || "") + '" ' +
+                        'data-vitri="' + (item.tenViTri || "") + '" ' +
+                        'data-soluong="' + item.soLuong + '" ' +
+                        'data-mucluong="' + (item.mucLuong || "Thỏa thuận") + '" ' +
+                        'data-diadiem="' + (item.diaDiem || "Chưa cập nhật địa điểm") + '" ' +
+                        'data-hannop="' + (item.hanNop || "Không giới hạn") + '" ' +
+                        'data-trangthai="' + (item.trangThai ? "True" : "False") + '" ' +
+                        'data-ngaydang="' + (item.ngayDang || "") + '" ' +
+                        'data-mota="' + (item.moTa || "") + '" ' +
+                        'data-yeucau="' + (item.yeuCau || "") + '" ' +
+                        'data-quyenloi="' + (item.quyenLoi || "") + '" ' +
+                        'data-bs-toggle="modal" data-bs-target="#modalChiTietTuyenDung" title="Xem chi tiết">' +
+                        '<i class="bi bi-eye"></i></button>';
+                }
+            }
+
+            setInterval(function () {
+                var url = "/giaovien/tuyen-dung/api/kiem-tra-cap-nhat" + window.location.search;
+                fetch(url)
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (res.success && Array.isArray(res.data)) {
+                            var currentIds = res.data.map(function (x) { return x.id; });
+                            document.querySelectorAll("#bangTuyenDung tbody tr[data-id]").forEach(function (row) {
+                                var rowId = parseInt(row.getAttribute("data-id"));
+                                if (!currentIds.includes(rowId)) {
+                                    row.remove();
+                                }
+                            });
+                            res.data.forEach(function (item) {
+                                capNhatDongTuyenDung(item);
+                            });
+                            var countEl1 = document.getElementById("countTongTuyenDung");
+                            var countEl2 = document.getElementById("badgeHeaderTuyenDung");
+                            if (countEl1) countEl1.textContent = res.data.length;
+                            if (countEl2) countEl2.textContent = res.data.length;
+                        }
+                    })
+                    .catch(function () {});
+            }, 2000);
+        });
+    </script>
+}

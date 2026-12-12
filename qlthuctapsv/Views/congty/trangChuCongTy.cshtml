@@ -1,0 +1,141 @@
+@{
+    ViewData["Title"] = "Trang chủ Công ty";
+    Layout = "~/Views/congty/layout/layoutcongty.cshtml"; 
+    var tenCongTy = Context.Session.GetString("TenCongTy") ?? "Công ty";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold m-0 text-dark">Xin chào, @tenCongTy!</h4>
+        <span class="text-muted small">Chào mừng bạn đến với kênh quản lý công ty.</span>
+    </div>
+    <span class="text-muted"><i class="bi bi-calendar3 me-1"></i> @DateTime.Now.ToString("dd/MM/yyyy")</span>
+</div>
+
+<!-- 4 Thẻ thống kê tổng quan dành cho Công ty -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted fw-normal mb-2">Trạng thái hồ sơ</h6>
+                <h4 class="fw-bold mb-0 text-success">
+                    <i class="bi bi-patch-check-fill me-1"></i> Đã xác thực
+                </h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted fw-normal mb-2">Tin tuyển dụng đang mở</h6>
+                <h4 class="fw-bold mb-0 text-primary">@(ViewBag.SoTinTuyenDung ?? 0)</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted fw-normal mb-2">Hồ sơ ứng viên</h6>
+                <h4 class="fw-bold mb-0 text-warning">@(ViewBag.SoUngVien ?? 0)</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted fw-normal mb-2">Lượt xem hồ sơ</h6>
+                <h4 class="fw-bold mb-0 text-danger">@(ViewBag.LuotXem ?? 0)</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- CỘT 1: THÔNG TIN CÔNG TY -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold m-0 text-dark"><i class="bi bi-building text-primary me-2"></i> Thông tin Công ty</h6>
+                <!-- ĐÃ SỬA LINK TẠI ĐÂY -->
+                <a href="/congty/cap-nhat-thong-tin" class="text-decoration-none small fw-bold">Cập nhật</a>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Mã số thuế:</span>
+                        <span class="fw-semibold">@(Context.Session.GetString("MaSoThue") ?? "Chưa cập nhật")</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Người đại diện:</span>
+                        <span class="fw-semibold">@(Context.Session.GetString("HoTenNguoiDaiDien") ?? "Chưa cập nhật")</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Email:</span>
+                        <span class="fw-semibold">@(Context.Session.GetString("EmailCongTy") ?? "Chưa cập nhật")</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Số điện thoại:</span>
+                        <span class="fw-semibold">@(Context.Session.GetString("SDT") ?? "Chưa cập nhật")</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- CỘT 2: TIN TUYỂN DỤNG MỚI NHẤT -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold m-0 text-dark"><i class="bi bi-file-earmark-text text-success me-2"></i> Tin tuyển dụng của bạn</h6>
+                <a href="#" class="text-decoration-none small">Xem tất cả</a>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item py-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold text-dark">Tuyển dụng Thực tập sinh IT</span>
+                            <span class="badge bg-success">Đang mở</span>
+                        </div>
+                        <div class="text-muted small">Hạn chót: 30/11/2026</div>
+                    </li>
+                    <li class="list-group-item py-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold text-dark">Tuyển dụng Nhân viên Marketing</span>
+                            <span class="badge bg-secondary">Đã đóng</span>
+                        </div>
+                        <div class="text-muted small">Hạn chót: 15/10/2026</div>
+                    </li>
+                    <li class="list-group-item text-center text-muted py-4">Chưa có tin tuyển dụng nào khác.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- CỘT 3: THÔNG BÁO -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold m-0 text-dark"><i class="bi bi-bell text-warning me-2"></i> Thông báo mới</h6>
+                <a href="#" class="text-decoration-none small">Xem tất cả</a>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item py-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold text-dark text-truncate" style="max-width: 150px;">Cập nhật chính sách phí</span>
+                            <small class="text-muted">Hôm nay</small>
+                        </div>
+                        <div class="text-muted small text-truncate">Vui lòng cập nhật thông tin mã số thuế...</div>
+                    </li>
+                    <li class="list-group-item py-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold text-dark text-truncate" style="max-width: 150px;">Chào mừng đối tác mới</span>
+                            <small class="text-muted">2 ngày trước</small>
+                        </div>
+                        <div class="text-muted small text-truncate">Tài khoản của bạn đã được phê duyệt...</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,1020 @@
+@using System.Linq
+@using System.Collections.Generic
+@using Microsoft.AspNetCore.Http
+@using qlthuctapsv.Models.sinhvien.hoso
+@model IEnumerable<NopHoSoModel>
+@{
+Layout = "~/Views/congty/layout/layoutcongty.cshtml";
+ViewData["Title"] = "Duyệt hồ sơ ứng viên";
+var danhSach = Model?.OrderByDescending(x => x.NgayNop).ToList()
+?? new List<NopHoSoModel>();
+var tuKhoa = Context.Request.Query["tuKhoa"].ToString();
+var tuNgay = Context.Request.Query["tuNgay"].ToString();
+var denNgay = Context.Request.Query["denNgay"].ToString();
+var trangThai = Context.Request.Query["trangThai"].ToString();
+var maViTri = Context.Request.Query["maViTri"].ToString();
+}
+<style>
+    .hoso {
+        padding: 20px;
+        color: #343a40;
+    }
+
+    .hoso .card {
+        border: 0;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .hoso .card-body {
+        padding: 20px;
+    }
+
+    .hoso .form-control,
+    .hoso .form-select {
+        min-height: 40px;
+        box-shadow: none;
+        border-radius: 6px;
+    }
+
+    .hoso .table {
+        white-space: nowrap;
+        margin: 0;
+    }
+
+    .hoso .table th {
+        background: #f1f3f5;
+        font-size: 13px;
+        padding: 12px;
+    }
+
+    .hoso .table td {
+        font-size: 13px;
+        padding: 11px;
+        vertical-align: middle;
+    }
+
+    .hoso .action-buttons {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+
+    .hoso .btn-action {
+        width: 36px;
+        min-width: 36px;
+        height: 36px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        flex-shrink: 0;
+    }
+
+    .hoso .btn-action i {
+        font-size: 15px;
+        line-height: 1;
+    }
+
+    .hoso button,
+    .hoso .btn,
+    .hoso a.btn,
+    .hoso .btn-action,
+    .hoso button:hover,
+    .hoso button:focus,
+    .hoso button:active,
+    .hoso .btn:hover,
+    .hoso .btn:focus,
+    .hoso .btn:active,
+    .hoso a.btn:hover,
+    .hoso a.btn:focus,
+    .hoso a.btn:active,
+    #modalXem button,
+    #modalSua button,
+    #modalXoa button,
+    #modalXem .btn,
+    #modalSua .btn,
+    #modalXoa .btn,
+    #modalXem a.btn,
+    #modalSua a.btn,
+    #modalXoa a.btn,
+    #modalXem button:hover,
+    #modalXem button:focus,
+    #modalXem button:active,
+    #modalSua button:hover,
+    #modalSua button:focus,
+    #modalSua button:active,
+    #modalXoa button:hover,
+    #modalXoa button:focus,
+    #modalXoa button:active {
+        transition: none !important;
+        transform: none !important;
+        animation: none !important;
+        box-shadow: none !important;
+        outline: none !important;
+    }
+
+    .hoso .btn-action-view,
+    .hoso .btn-action-view:hover,
+    .hoso .btn-action-view:focus,
+    .hoso .btn-action-view:active {
+        background-color: #0dcaf0 !important;
+        border-color: #0dcaf0 !important;
+        color: #ffffff !important;
+    }
+
+    .hoso .btn-action-edit,
+    .hoso .btn-action-edit:hover,
+    .hoso .btn-action-edit:focus,
+    .hoso .btn-action-edit:active {
+        background-color: #ffc107 !important;
+        border-color: #ffc107 !important;
+        color: #000000 !important;
+    }
+
+    .hoso .btn-action-delete,
+    .hoso .btn-action-delete:hover,
+    .hoso .btn-action-delete:focus,
+    .hoso .btn-action-delete:active {
+        background-color: #dc3545 !important;
+        border-color: #dc3545 !important;
+        color: #ffffff !important;
+    }
+
+    .hoso .btn-primary,
+    .hoso .btn-primary:hover,
+    .hoso .btn-primary:focus,
+    .hoso .btn-primary:active,
+    #modalSua .btn-primary,
+    #modalSua .btn-primary:hover,
+    #modalSua .btn-primary:focus,
+    #modalSua .btn-primary:active {
+        background-color: #0d6efd !important;
+        border-color: #0d6efd !important;
+        color: #ffffff !important;
+    }
+
+    .hoso .btn-outline-secondary,
+    .hoso .btn-outline-secondary:hover,
+    .hoso .btn-outline-secondary:focus,
+    .hoso .btn-outline-secondary:active {
+        background-color: transparent !important;
+        border-color: #6c757d !important;
+        color: #6c757d !important;
+    }
+
+    #modalXem .btn-secondary,
+    #modalXem .btn-secondary:hover,
+    #modalXem .btn-secondary:focus,
+    #modalXem .btn-secondary:active,
+    #modalSua .btn-secondary,
+    #modalSua .btn-secondary:hover,
+    #modalSua .btn-secondary:focus,
+    #modalSua .btn-secondary:active,
+    #modalXoa .btn-secondary,
+    #modalXoa .btn-secondary:hover,
+    #modalXoa .btn-secondary:focus,
+    #modalXoa .btn-secondary:active {
+        background-color: #6c757d !important;
+        border-color: #6c757d !important;
+        color: #ffffff !important;
+    }
+
+    #modalXem .btn-primary,
+    #modalXem .btn-primary:hover,
+    #modalXem .btn-primary:focus,
+    #modalXem .btn-primary:active {
+        background-color: #0d6efd !important;
+        border-color: #0d6efd !important;
+        color: #ffffff !important;
+    }
+
+    #modalXoa .btn-danger,
+    #modalXoa .btn-danger:hover,
+    #modalXoa .btn-danger:focus,
+    #modalXoa .btn-danger:active {
+        background-color: #dc3545 !important;
+        border-color: #dc3545 !important;
+        color: #ffffff !important;
+    }
+
+    #modalXem.fade,
+    #modalSua.fade,
+    #modalXoa.fade {
+        transition: none !important;
+    }
+
+    #modalXem .modal-dialog,
+    #modalSua .modal-dialog,
+    #modalXoa .modal-dialog {
+        transition: none !important;
+        transform: none !important;
+    }
+
+    .modal-backdrop.fade {
+        transition: none !important;
+        opacity: 0.5 !important;
+    }
+</style>
+
+<div class="hoso">
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h4 class="fw-bold mb-0">Duyệt hồ sơ ứng viên</h4>
+                <button type="button" class="btn btn-danger fw-semibold" onclick="xuatPdfBangCongTy('DANH SÁCH HỒ SƠ ỨNG VIÊN')">
+                    <i class="bi bi-printer me-1"></i> Xuất PDF / In
+                </button>
+            </div>
+
+            <form method="get" action="/congty/hoso" class="row g-2">
+                <div class="col-lg-3 col-md-6">
+                    <input type="text"
+                           name="tuKhoa"
+                           value="@tuKhoa"
+                           class="form-control"
+                           placeholder="Tên, email, tin..." />
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <select name="maViTri" class="form-select">
+                        <option value="">Tất cả vị trí</option>
+                        @if (ViewBag.DanhSachViTri != null)
+                        {
+                            foreach (var item in ViewBag.DanhSachViTri)
+                            {
+                                <option value="@item.MaDanhMucViTri" selected="@(maViTri == item.MaDanhMucViTri.ToString())">@item.TenViTri</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-4">
+                    <select name="trangThai" class="form-select">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="0" selected="@(trangThai == "0")">Chờ duyệt</option>
+                        <option value="1" selected="@(trangThai == "1")">Đã duyệt</option>
+                        <option value="2" selected="@(trangThai == "2")">Hẹn phỏng vấn</option>
+                        <option value="3" selected="@(trangThai == "3")">Từ chối</option>
+                        <option value="4" selected="@(trangThai == "4")">Tiếp nhận</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-4">
+                    <input type="date"
+                           name="tuNgay"
+                           value="@tuNgay"
+                           class="form-control" />
+                </div>
+
+                <div class="col-lg-2 col-md-4">
+                    <input type="date"
+                           name="denNgay"
+                           value="@denNgay"
+                           class="form-control" />
+                </div>
+
+                <div class="col-lg-1 col-md-12 d-flex gap-1">
+                    <button type="submit" class="btn btn-primary flex-fill" title="Lọc dữ liệu">
+                        <i class="bi bi-funnel"></i>
+                    </button>
+
+                    <a href="/congty/hoso" class="btn btn-outline-secondary" title="Đặt lại bộ lọc">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-1"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-1"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3" style="width: 50px;">#</th>
+                            <th>Ứng viên</th>
+                            <th>Liên hệ</th>
+                            <th>Tin tuyển dụng</th>
+                            <th>Vị trí</th>
+                            <th>Ngày nộp</th>
+                            <th class="text-center">Trạng thái</th>
+                            <th class="text-center pe-3" style="width: 140px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyHoSo">
+                        @{
+                            int stt = 1;
+                        }
+                        @foreach (var item in danhSach)
+                        {
+                            <tr data-id="@item.MaNopHoSo">
+                                <td class="ps-3 text-muted col-stt">@(stt++)</td>
+
+                                <td class="col-hoten">
+                                    <div class="fw-semibold text-primary val-hoten">@item.HoTen</div>
+                                    @if (!string.IsNullOrWhiteSpace(item.GhiChuSinhVien))
+                                    {
+                                        <div class="small text-muted mt-1 val-ghichusv" title="@item.GhiChuSinhVien">
+                                            <i class="bi bi-chat-left-text text-secondary me-1"></i><span>@item.GhiChuSinhVien</span>
+                                        </div>
+                                    }
+                                </td>
+
+                                <td class="col-lienhe">
+                                    <div>
+                                        <i class="bi bi-envelope text-muted me-1"></i>
+                                        <span class="val-email">@(string.IsNullOrWhiteSpace(item.Email) ? "-" : item.Email)</span>
+                                    </div>
+                                    <div class="small text-muted">
+                                        <i class="bi bi-telephone text-muted me-1"></i>
+                                        <span class="val-sdt">@(string.IsNullOrWhiteSpace(item.SoDienThoai) ? "-" : item.SoDienThoai)</span>
+                                    </div>
+                                </td>
+
+                                <td class="col-tieude">
+                                    @(string.IsNullOrWhiteSpace(item.TieuDe) ? "-" : item.TieuDe)
+                                </td>
+
+                                <td class="col-tenvitri">
+                                    @(string.IsNullOrWhiteSpace(item.TenViTri) ? "-" : item.TenViTri)
+                                </td>
+
+                                <td class="col-ngaynop">
+                                    @(item.NgayNop == DateTime.MinValue ? "-" : item.NgayNop.ToString("dd/MM/yyyy HH:mm"))
+                                </td>
+
+                                <td class="text-center col-trangthai">
+                                    @switch (item.TrangThai)
+                                    {
+                                        case 0:
+                                            <span class="badge bg-warning text-dark">Chờ duyệt</span>
+                                            break;
+                                        case 1:
+                                            <span class="badge bg-info text-dark">Đã duyệt</span>
+                                            break;
+                                        case 2:
+                                            <span class="badge bg-primary">Hẹn PV</span>
+                                            break;
+                                        case 3:
+                                            <span class="badge bg-danger">Từ chối</span>
+                                            break;
+                                        case 4:
+                                            <span class="badge bg-success">Tiếp nhận</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-secondary">-</span>
+                                            break;
+                                    }
+                                </td>
+
+                                <td class="text-center pe-3">
+                                    <div class="action-buttons">
+                                        <button class="btn btn-action btn-action-view btn-xem"
+                                                data-id="@item.MaNopHoSo"
+                                                title="Xem chi tiết">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+
+                                        <button class="btn btn-action btn-action-edit btn-sua"
+                                                data-id="@item.MaNopHoSo"
+                                                title="Cập nhật trạng thái">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </button>
+
+                                        <button class="btn btn-action btn-action-delete btn-xoa"
+                                                data-id="@item.MaNopHoSo"
+                                                data-ten="@item.HoTen"
+                                                title="Xóa hồ sơ">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                        @if (!danhSach.Any())
+                        {
+                            <tr id="hangRong">
+                                <td colspan="8" class="text-center py-4 text-muted">
+                                    Không có hồ sơ nào
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalXem" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Chi tiết hồ sơ ứng tuyển</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">Họ và tên</label>
+                        <div class="fw-semibold" id="xHoTen">-</div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">Số điện thoại</label>
+                        <div id="xSDT">-</div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small">Email</label>
+                        <div id="xEmail">-</div>
+                    </div>
+
+                    <div class="col-12" id="xKhuVucLinkCV" hidden>
+                        <label class="form-label text-muted small">Link CV</label>
+                        <div class="d-flex align-items-center gap-2 border rounded p-2 bg-light">
+                            <i class="bi bi-link-45deg text-primary fs-5"></i>
+                            <a id="xLinkCV" href="#" target="_blank" rel="noopener noreferrer" class="text-primary text-decoration-none fw-semibold text-break me-auto"></a>
+                            <a id="xBtnLinkCV" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary py-0 px-2 text-nowrap">
+                                <i class="bi bi-box-arrow-up-right"></i> Mở link
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <hr class="my-2" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small">Tin tuyển dụng</label>
+                        <div class="fw-semibold" id="xTieuDe">-</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small">Vị trí ứng tuyển</label>
+                        <div class="fw-semibold" id="xViTri">-</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small">Ngày nộp</label>
+                        <div id="xNgayNop">-</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small">Trạng thái</label>
+                        <div id="xTrangThai">-</div>
+                    </div>
+
+                    <div class="col-12" id="xKhuVucHen" hidden>
+                        <label class="form-label text-muted small">Ngày hẹn phỏng vấn</label>
+                        <div class="text-primary fw-semibold" id="xNgayHen">-</div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label text-muted small">Ghi chú của sinh viên</label>
+                        <div class="border rounded p-2 bg-light small" id="xGioiThieu">-</div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label text-muted small">Ghi chú của công ty</label>
+                        <div class="border rounded p-2 bg-light small" id="xGhiChu">-</div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label text-muted small">Tệp đính kèm (CV / Chứng chỉ)</label>
+                        <ul class="list-group list-group-flush border rounded" id="xDanhSachTep">
+                            <li class="list-group-item text-muted small">Không có tệp</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalSua" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formSua">
+                @Html.AntiForgeryToken()
+
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Cập nhật trạng thái hồ sơ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" id="sId" name="id" />
+
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Ứng viên</label>
+                        <input type="text" id="sHoTen" class="form-control" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Trạng thái <span class="text-danger">*</span></label>
+                        <select id="sTrangThai" name="trangThai" class="form-select" required>
+                            <option value="0">Chờ duyệt</option>
+                            <option value="1">Đã duyệt</option>
+                            <option value="2">Hẹn phỏng vấn</option>
+                            <option value="3">Từ chối</option>
+                            <option value="4">Tiếp nhận</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3" id="khuVucHen" hidden>
+                        <label class="form-label small text-muted">
+                            Ngày hẹn phỏng vấn <span class="text-danger">*</span>
+                        </label>
+                        <input type="datetime-local" id="sNgayHen" name="ngayHenPhongVan" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Ghi chú cho ứng viên</label>
+                        <textarea id="sGhiChu" name="ghiChuCongTy" class="form-control" rows="3" maxlength="5000" placeholder="Nhập lý do, địa điểm PV, thông tin liên hệ..."></textarea>
+                    </div>
+
+                    <div id="loiSua" class="text-danger small"></div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="btnLuu">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalXoa" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="post" action="/congty/hoso/xoa">
+                @Html.AntiForgeryToken()
+
+                <div class="modal-header">
+                    <h5 class="modal-title text-danger fw-bold">Xác nhận xóa hồ sơ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" name="maNopHoSo" id="xoaId" />
+                    Bạn có chắc muốn xóa hồ sơ của <strong id="xoaTen"></strong>?
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Xóa hồ sơ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script id="admin-hoso-data" type="application/json">
+    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(danhSach))
+</script>
+
+<script>
+    (() => {
+        "use strict";
+
+        const $ = id => document.getElementById(id);
+        const modal = id => bootstrap.Modal.getOrCreateInstance($(id));
+        const tbody = $("tbodyHoSo");
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || "";
+
+        const val = (d, ...keys) => {
+            if (!d) return null;
+            for (const k of keys) {
+                if (d[k] !== undefined && d[k] !== null) return d[k];
+            }
+            return null;
+        };
+
+        const taoBadge = tt => {
+            switch (Number(tt)) {
+                case 0: return '<span class="badge bg-warning text-dark">Chờ duyệt</span>';
+                case 1: return '<span class="badge bg-info text-dark">Đã duyệt</span>';
+                case 2: return '<span class="badge bg-primary">Hẹn PV</span>';
+                case 3: return '<span class="badge bg-danger">Từ chối</span>';
+                case 4: return '<span class="badge bg-success">Tiếp nhận</span>';
+                default: return '<span class="badge bg-secondary">-</span>';
+            }
+        };
+
+        const dinhDangNgay = str => {
+            if (!str) return "-";
+            const d = new Date(str);
+            if (isNaN(d.getTime())) return str;
+            return d.toLocaleDateString("vi-VN", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+        };
+
+        const dinhDangLocal = str => {
+            if (!str) return "";
+            const d = new Date(str);
+            if (isNaN(d.getTime())) return "";
+            d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+            return d.toISOString().slice(0, 16);
+        };
+
+        const escapeHtml = str => {
+            if (str === null || str === undefined) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        };
+
+        const dungHang = d => {
+            const id = val(d, "maNopHoSo", "MaNopHoSo");
+            if (!id) return;
+
+            const hoTen = val(d, "hoTen", "HoTen") || "";
+            const ghiChuSv = val(d, "ghiChuSinhVien", "GhiChuSinhVien");
+            const email = val(d, "email", "Email") || "";
+            const sdt = val(d, "soDienThoai", "SoDienThoai") || "";
+            const tieuDe = val(d, "tieuDe", "TieuDe") || "";
+            const tenViTri = val(d, "tenViTri", "TenViTri") || "";
+            const ngayNop = val(d, "ngayNop", "NgayNop");
+            const trangThai = val(d, "trangThai", "TrangThai");
+
+            let tr = tbody.querySelector(`tr[data-id="${id}"]`);
+
+            if (!tr) {
+                tr = document.createElement("tr");
+                tr.dataset.id = id;
+                tr.innerHTML = `
+                    <td class="ps-3 text-muted col-stt"></td>
+                    <td class="col-hoten">
+                        <div class="fw-semibold text-primary val-hoten"></div>
+                        <div class="small text-muted mt-1 val-ghichusv" hidden>
+                            <i class="bi bi-chat-left-text text-secondary me-1"></i><span></span>
+                        </div>
+                    </td>
+                    <td class="col-lienhe">
+                        <div><i class="bi bi-envelope text-muted me-1"></i><span class="val-email"></span></div>
+                        <div class="small text-muted"><i class="bi bi-telephone text-muted me-1"></i><span class="val-sdt"></span></div>
+                    </td>
+                    <td class="col-tieude"></td>
+                    <td class="col-tenvitri"></td>
+                    <td class="col-ngaynop"></td>
+                    <td class="text-center col-trangthai"></td>
+                    <td class="text-center pe-3">
+                        <div class="action-buttons">
+                            <button class="btn btn-action btn-action-view btn-xem" data-id="${id}" title="Xem chi tiết"><i class="bi bi-eye"></i></button>
+                            <button class="btn btn-action btn-action-edit btn-sua" data-id="${id}" title="Cập nhật trạng thái"><i class="bi bi-pencil-square"></i></button>
+                            <button class="btn btn-action btn-action-delete btn-xoa" data-id="${id}" data-ten="${escapeHtml(hoTen)}" title="Xóa hồ sơ"><i class="bi bi-trash"></i></button>
+                        </div>
+                    </td>
+                `;
+                tbody.prepend(tr);
+            }
+
+            const hotenEl = tr.querySelector(".val-hoten") || tr.querySelector(".col-hoten");
+            if (tr.querySelector(".val-hoten")) {
+                tr.querySelector(".val-hoten").textContent = hoTen || "-";
+            } else {
+                tr.querySelector(".col-hoten").textContent = hoTen || "-";
+            }
+
+            const ghiChuEl = tr.querySelector(".val-ghichusv");
+            if (ghiChuEl) {
+                if (ghiChuSv) {
+                    ghiChuEl.querySelector("span").textContent = ghiChuSv;
+                    ghiChuEl.title = ghiChuSv;
+                    ghiChuEl.hidden = false;
+                } else {
+                    ghiChuEl.hidden = true;
+                }
+            }
+
+            tr.querySelector(".val-email").textContent = email || "-";
+            tr.querySelector(".val-sdt").textContent = sdt || "-";
+            tr.querySelector(".col-tieude").textContent = tieuDe || "-";
+            tr.querySelector(".col-tenvitri").textContent = tenViTri || "-";
+            tr.querySelector(".col-ngaynop").textContent = dinhDangNgay(ngayNop);
+            tr.querySelector(".col-trangthai").innerHTML = taoBadge(trangThai);
+
+            const btnXoa = tr.querySelector(".btn-xoa");
+            if (btnXoa) btnXoa.dataset.ten = hoTen;
+
+            const hangRong = $("hangRong");
+            if (hangRong) hangRong.remove();
+        };
+
+        const sapXep = () => {
+            const hang = Array.from(tbody.querySelectorAll("tr[data-id]"));
+            hang.forEach((tr, i) => {
+                const td = tr.querySelector(".col-stt") || tr.children[0];
+                if (td) td.textContent = i + 1;
+            });
+        };
+
+        const capNhatDem = () => {
+            const hang = tbody.querySelectorAll("tr[data-id]");
+            if (hang.length === 0 && !$("hangRong")) {
+                const tr = document.createElement("tr");
+                tr.id = "hangRong";
+                tr.innerHTML = '<td colspan="8" class="text-center py-4 text-muted">Không có hồ sơ nào</td>';
+                tbody.appendChild(tr);
+            }
+        };
+
+        const layChiTiet = async id => {
+            const response = await fetch(`/congty/hoso/chi-tiet/${id}`, {
+                method: "GET",
+                credentials: "same-origin",
+                headers: { "Accept": "application/json" }
+            });
+            if (!response.ok) throw new Error("Không thể tải chi tiết hồ sơ");
+            const res = await response.json();
+            if (!res.success || !res.data) throw new Error("Không tìm thấy dữ liệu chi tiết");
+            return res.data;
+        };
+
+        const doDuLieuXem = d => {
+            $("xHoTen").textContent = val(d, "hoTen", "HoTen") || "-";
+            $("xEmail").textContent = val(d, "email", "Email") || "-";
+            $("xSDT").textContent = val(d, "soDienThoai", "SoDienThoai") || "-";
+
+            $("xTieuDe").textContent = val(d, "tieuDe", "TieuDe") || "-";
+            $("xViTri").textContent = val(d, "tenViTri", "TenViTri") || "-";
+            $("xNgayNop").textContent = dinhDangNgay(val(d, "ngayNop", "NgayNop"));
+            $("xTrangThai").innerHTML = taoBadge(val(d, "trangThai", "TrangThai"));
+
+            const tt = Number(val(d, "trangThai", "TrangThai"));
+            const hen = val(d, "ngayHenPhongVan", "NgayHenPhongVan");
+
+            if (tt === 2 && hen) {
+                $("xNgayHen").textContent = dinhDangNgay(hen);
+                $("xKhuVucHen").hidden = false;
+            } else {
+                $("xKhuVucHen").hidden = true;
+            }
+
+            $("xGioiThieu").textContent = val(d, "ghiChuSinhVien", "GhiChuSinhVien", "gioiThieuBanThan", "GioiThieuBanThan") || "Không có";
+            $("xGhiChu").textContent = val(d, "ghiChuCongTy", "GhiChuCongTy") || "Không có";
+
+            const dsTep = val(d, "tepDinhKem", "TepDinhKem") || [];
+            const ul = $("xDanhSachTep");
+            ul.innerHTML = "";
+
+            let linkCV = "";
+
+            if (Array.isArray(dsTep) && dsTep.length > 0) {
+                dsTep.forEach(t => {
+                    const loai = String(val(t, "loaiTep", "LoaiTep") || "").toUpperCase();
+                    const tenTep = val(t, "tenTep", "TenTep") || val(t, "tenTepGoc", "TenTepGoc") || (loai === "LINK" ? "Link CV" : "Tệp đính kèm");
+                    let duongDan = val(t, "duongDan", "DuongDan") || val(t, "duongDanTep", "DuongDanTep") || "#";
+
+                    const isHttp = duongDan.startsWith("http://") || duongDan.startsWith("https://");
+                    if ((loai === "LINK" || isHttp) && !linkCV && isHttp) {
+                        linkCV = duongDan;
+                    }
+
+                    let url = duongDan;
+                    if (!isHttp && duongDan !== "#") {
+                        url = duongDan.startsWith("/") ? duongDan : "/" + duongDan;
+                    }
+
+                    const li = document.createElement("li");
+                    li.className = "list-group-item d-flex justify-content-between align-items-center py-2";
+                    li.innerHTML = `
+                        <div class="text-truncate me-2 small">
+                            <i class="bi ${loai === "LINK" || isHttp ? "bi-link-45deg" : "bi-paperclip"} me-1 text-muted"></i>
+                            <span>${escapeHtml(tenTep)}</span>
+                        </div>
+                        <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary py-0 px-2">
+                            <i class="bi ${loai === "LINK" || isHttp ? "bi-box-arrow-up-right" : "bi-download"}"></i> ${loai === "LINK" || isHttp ? "Mở link" : "Tải"}
+                        </a>
+                    `;
+                    ul.appendChild(li);
+                });
+            } else {
+                ul.innerHTML = '<li class="list-group-item text-muted small">Không có tệp</li>';
+            }
+
+            if (linkCV) {
+                $("xLinkCV").href = linkCV;
+                $("xLinkCV").textContent = linkCV;
+                $("xBtnLinkCV").href = linkCV;
+                $("xKhuVucLinkCV").hidden = false;
+            } else {
+                $("xKhuVucLinkCV").hidden = true;
+            }
+        };
+
+        const doDuLieuSua = d => {
+            $("sId").value = val(d, "maNopHoSo", "MaNopHoSo") || "";
+            $("sHoTen").value = val(d, "hoTen", "HoTen") || "";
+            $("sTrangThai").value = String(val(d, "trangThai", "TrangThai") ?? 0);
+            $("sGhiChu").value = val(d, "ghiChuCongTy", "GhiChuCongTy") || "";
+
+            const hen = val(d, "ngayHenPhongVan", "NgayHenPhongVan");
+            $("sNgayHen").value = dinhDangLocal(hen);
+
+            $("khuVucHen").hidden = $("sTrangThai").value !== "2";
+            $("loiSua").textContent = "";
+        };
+
+        async function capNhatTrangThai() {
+            const id = $("sId").value;
+            const tt = Number($("sTrangThai").value);
+            const hen = $("sNgayHen").value;
+
+            if (tt === 2 && (!hen || new Date(hen) <= new Date())) {
+                throw new Error("Ngày phỏng vấn phải nằm trong tương lai");
+            }
+
+            const body = new URLSearchParams({
+                id: id,
+                trangThai: String(tt),
+                ghiChuCongTy: $("sGhiChu").value,
+                ngayHenPhongVan: tt === 2 ? hen : "",
+                __RequestVerificationToken: token
+            });
+
+            const response = await fetch("/congty/hoso/cap-nhat", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "Accept": "text/html",
+                    "RequestVerificationToken": token
+                },
+                body: body
+            });
+
+            if (!response.ok) {
+                throw new Error("Cập nhật thất bại. Kiểm tra quyền đăng nhập và controller.");
+            }
+
+            const d = await layChiTiet(id);
+            dungHang(d);
+
+            duLieuCu = JSON.stringify(chuanHoa(danhSachHoSoAdmin.map(x =>
+                String(val(x, "maNopHoSo", "MaNopHoSo")) === String(id) ? d : x
+            )));
+        }
+
+        tbody.addEventListener("click", async e => {
+            const xem = e.target.closest(".btn-xem");
+            const sua = e.target.closest(".btn-sua");
+            const xoa = e.target.closest(".btn-xoa");
+
+            if (xem) {
+                try {
+                    const d = await layChiTiet(xem.dataset.id);
+                    doDuLieuXem(d);
+                    modal("modalXem").show();
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+
+            if (sua) {
+                try {
+                    const d = await layChiTiet(sua.dataset.id);
+                    doDuLieuSua(d);
+                    $("khuVucHen").hidden = $("sTrangThai").value !== "2";
+                    modal("modalSua").show();
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+
+            if (xoa) {
+                $("xoaId").value = xoa.dataset.id;
+                $("xoaTen").textContent = xoa.dataset.ten || "ứng viên";
+                modal("modalXoa").show();
+            }
+        });
+
+        $("sTrangThai").addEventListener("change", () => {
+            $("khuVucHen").hidden = $("sTrangThai").value !== "2";
+        });
+
+        $("formSua").addEventListener("submit", async e => {
+            e.preventDefault();
+
+            const btn = $("btnLuu");
+            btn.disabled = true;
+            $("loiSua").textContent = "";
+
+            try {
+                await capNhatTrangThai();
+                modal("modalSua").hide();
+            } catch (err) {
+                $("loiSua").textContent = err.message;
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        let danhSachHoSoAdmin = JSON.parse(
+            document.getElementById("admin-hoso-data").textContent
+        );
+
+        const chuanHoa = data => {
+            if (!Array.isArray(data)) return [];
+            return data.map(d => ({
+                id: val(d, "maNopHoSo", "MaNopHoSo"),
+                trangThai: val(d, "trangThai", "TrangThai"),
+                ngayNop: val(d, "ngayNop", "NgayNop"),
+                ghiChuCongTy: val(d, "ghiChuCongTy", "GhiChuCongTy"),
+                ghiChuSinhVien: val(d, "ghiChuSinhVien", "GhiChuSinhVien"),
+                ngayHenPhongVan: val(d, "ngayHenPhongVan", "NgayHenPhongVan"),
+                hoTen: val(d, "hoTen", "HoTen"),
+                soDienThoai: val(d, "soDienThoai", "SoDienThoai"),
+                email: val(d, "email", "Email"),
+                tieuDe: val(d, "tieuDe", "TieuDe"),
+                tenViTri: val(d, "tenViTri", "TenViTri")
+            })).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+        };
+
+        let duLieuCu = JSON.stringify(chuanHoa(danhSachHoSoAdmin));
+        let dangKiemTraHoSo = false;
+
+        async function kiemTraHoSoMoiAdmin() {
+            if (document.hidden || dangKiemTraHoSo) return;
+            dangKiemTraHoSo = true;
+            try {
+                const query = window.location.search || "";
+                const response = await fetch("/congty/hoso/api/danh-sach" + query, {
+                    method: "GET",
+                    credentials: "same-origin",
+                    cache: "no-store",
+                    headers: { "Accept": "application/json" }
+                });
+                if (!response.ok) return;
+
+                const result = await response.json();
+                if (!result.success || !Array.isArray(result.data)) return;
+                if (result.data.some(d => !d || val(d, "maNopHoSo", "MaNopHoSo") == null)) return;
+
+                const duLieuMoi = JSON.stringify(chuanHoa(result.data));
+                if (duLieuMoi === duLieuCu) return;
+
+                danhSachHoSoAdmin = result.data;
+                duLieuCu = duLieuMoi;
+
+                const idsMoi = new Set(result.data.map(d => String(val(d, "maNopHoSo", "MaNopHoSo"))));
+                tbody.querySelectorAll("tr[data-id]").forEach(tr => {
+                    if (!idsMoi.has(tr.dataset.id)) tr.remove();
+                });
+                result.data.slice().reverse().forEach(d => dungHang(d));
+                sapXep();
+                capNhatDem();
+
+            } catch (error) {
+                console.error("Lỗi kiểm tra hồ sơ:", error);
+            } finally {
+                dangKiemTraHoSo = false;
+            }
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) kiemTraHoSoMoiAdmin();
+        });
+
+        kiemTraHoSoMoiAdmin();
+        setInterval(kiemTraHoSoMoiAdmin, 2000);
+
+    })();
+</script>

@@ -1,0 +1,271 @@
+@using Microsoft.AspNetCore.Http
+
+@{
+    var currentPath = Context.Request.Path.Value?.ToLowerInvariant() ?? "";
+
+    var isGiaoVienLoggedIn =
+        !string.IsNullOrEmpty(Context.Session.GetString("TenDangNhapGiaoVien"));
+
+    var isTrangChu = currentPath == "/giaovien/trang-chu" || currentPath == "/giaovien";
+
+    var isKhoa = currentPath.Contains("/khoa");
+    var isNganh = currentPath.Contains("/nganh");
+    var isLop = currentPath.Contains("/lop");
+
+    var isThongTinTruong = isKhoa || isNganh || isLop;
+
+    var isXacThucSinhVien = currentPath.Contains("/sinh-vien") || 
+                            currentPath.Contains("/xacthuc") || 
+                            currentPath.Contains("/xac-thuc");
+
+    var isSinhVien = currentPath.Contains("/sinhvien");
+    var isCongTyGroup = currentPath.Contains("/cong-ty") || currentPath.Contains("/doanh-nghiep") || currentPath.Contains("/tuyen-dung");
+    var isThongTinCongTy = currentPath.Contains("/cong-ty") || currentPath.Contains("/doanh-nghiep");
+    var isTinTuyenDung = currentPath.Contains("/tuyen-dung");
+    var isThucTap = currentPath.Contains("/thuctap");
+    var isNhatKy = currentPath.Contains("/nhatky") || currentPath.Contains("/nhat-ky");
+    var isDanhGia = currentPath.Contains("/danhgia") || currentPath.Contains("/danh-gia");
+    var isNhiemVu = currentPath.Contains("/nhiem-vu");
+    var isChat = currentPath.Contains("/chat");
+
+    var isQuanLyThucTap = isThucTap || isNhatKy || isNhiemVu;
+}
+
+<style>
+    .sidebar {
+        width: 250px;
+        min-height: 100vh;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1000;
+    }
+
+    .sidebar .nav-link {
+        color: #ced4da;
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .sidebar .nav-link:hover {
+        color: #ced4da;
+        background: transparent;
+    }
+
+    .sidebar .nav-link.active {
+        color: white;
+        background: #0d6efd;
+    }
+
+    .sidebar .submenu {
+        background: #191d21;
+    }
+
+    .sidebar .submenu .nav-link {
+        padding-left: 48px;
+        font-size: 14px;
+    }
+
+    .sidebar .menu-toggle,
+    .sidebar .menu-toggle:hover,
+    .sidebar .menu-toggle:focus,
+    .sidebar .menu-toggle[aria-expanded="true"] {
+        color: #ced4da;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        text-align: left;
+    }
+
+    @@media (max-width: 768px) {
+        .sidebar {
+            width: 70px;
+        }
+
+        .sidebar .brand {
+            font-size: 11px;
+            padding: 15px 2px !important;
+        }
+
+        .sidebar .nav-link,
+        .sidebar .menu-toggle {
+            justify-content: center;
+            padding: 15px 5px !important;
+        }
+
+        .sidebar .nav-link span,
+        .sidebar .menu-toggle span,
+        .sidebar .menu-toggle .arrow,
+        .sidebar .submenu {
+            display: none;
+        }
+    }
+</style>
+
+<aside class="sidebar bg-dark text-white overflow-auto">
+
+    <a href="/giaovien/trang-chu"
+       class="brand d-block text-center text-white text-decoration-none fw-bold fs-5 py-4 border-bottom border-secondary">
+
+        <i class="bi bi-mortarboard"></i> CỔNG GIÁO VIÊN
+
+    </a>
+
+    @if (isGiaoVienLoggedIn)
+    {
+        <nav class="nav flex-column mt-3">
+
+            <div class="px-3 py-2 text-secondary small fw-bold text-uppercase">
+                Quản lý Giáo viên
+            </div>
+
+            <a href="/giaovien/trang-chu"
+               class="nav-link d-flex align-items-center gap-2 py-3 @(isTrangChu ? "active" : "")">
+
+                <i class="bi bi-house-door"></i>
+                <span>Trang chủ</span>
+
+            </a>
+
+            <button class="menu-toggle d-flex align-items-center gap-2 w-100 px-3 py-3"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#menuThongTinTruong"
+                    aria-expanded="@(isThongTinTruong ? "true" : "false")">
+
+                <i class="bi bi-mortarboard"></i>
+                <span>Quản lý thông tin trường</span>
+                <i class="bi bi-chevron-down arrow ms-auto"></i>
+
+            </button>
+
+            <div class="collapse @(isThongTinTruong ? "show" : "") submenu"
+                 id="menuThongTinTruong">
+
+                <a href="/giaovien/khoa"
+                   class="nav-link d-flex align-items-center gap-2 py-3 @(isKhoa ? "active" : "")">
+
+                    <i class="bi bi-diagram-3"></i>
+                    <span>Quản lý Khoa</span>
+
+                </a>
+
+                <a href="/giaovien/nganh"
+                   class="nav-link d-flex align-items-center gap-2 py-3 @(isNganh ? "active" : "")">
+
+                    <i class="bi bi-book"></i>
+                    <span>Quản lý Ngành</span>
+
+                </a>
+
+                <a href="/giaovien/lop"
+                   class="nav-link d-flex align-items-center gap-2 py-3 @(isLop ? "active" : "")">
+
+                    <i class="bi bi-people"></i>
+                    <span>Quản lý Lớp</span>
+
+                </a>
+
+            </div>
+
+            <button class="menu-toggle d-flex align-items-center gap-2 w-100 px-3 py-3"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#menuCongTy"
+                    aria-expanded="@(isCongTyGroup ? "true" : "false")">
+
+                <i class="bi bi-building"></i>
+                <span>Công ty</span>
+                <i class="bi bi-chevron-down arrow ms-auto"></i>
+
+            </button>
+
+            <div class="collapse @(isCongTyGroup ? "show" : "") submenu"
+                 id="menuCongTy">
+
+                <a href="/giaovien/cong-ty"
+                   class="nav-link d-flex align-items-center gap-2 py-3 @(isThongTinCongTy ? "active" : "")">
+
+                    <i class="bi bi-info-circle"></i>
+                    <span>Thông tin công ty</span>
+
+                </a>
+
+                <a href="/giaovien/tuyen-dung"
+                   class="nav-link d-flex align-items-center gap-2 py-3 @(isTinTuyenDung ? "active" : "")">
+
+                    <i class="bi bi-briefcase"></i>
+                    <span>Tin tuyển dụng</span>
+
+                </a>
+
+            </div>
+
+            <a href="/giaovien/sinh-vien"
+               class="nav-link d-flex align-items-center gap-2 py-3 @(isXacThucSinhVien ? "active" : "")">
+
+                <i class="bi bi-person-check"></i>
+                <span>Xác thực sinh viên</span>
+
+            </a>
+
+            <button class="menu-toggle d-flex align-items-center gap-2 w-100 px-3 py-3"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#menuThucTap"
+                    aria-expanded="@(isQuanLyThucTap ? "true" : "false")">
+
+                <i class="bi bi-briefcase"></i>
+                <span>Theo dõi thực tập</span>
+                <i class="bi bi-chevron-down arrow ms-auto"></i>
+
+            </button>
+
+            <div class="collapse @(isQuanLyThucTap ? "show" : "") submenu"
+                 id="menuThucTap">
+
+                <a href="/giaovien/nhiem-vu"
+                   class="nav-link d-flex align-items-center gap-2 py-3 @(isNhiemVu ? "active" : "")">
+
+                    <i class="bi bi-card-checklist"></i>
+                    <span>Nhiệm vụ sinh viên</span>
+
+                </a>
+
+                <a href="/giaovien/nhat-ky"
+                   class="nav-link d-flex align-items-center gap-2 py-3 @(isNhatKy ? "active" : "")">
+
+                    <i class="bi bi-journal-text"></i>
+                    <span>Nhật ký thực tập</span>
+
+                </a>
+
+            </div>
+
+            <a href="/giaovien/danh-gia"
+               class="nav-link d-flex align-items-center gap-2 py-3 @(isDanhGia ? "active" : "")">
+
+                <i class="bi bi-clipboard-check"></i>
+                <span>Đánh giá thực tập</span>
+
+            </a>
+
+            <a href="/giaovien/chat"
+               class="nav-link d-flex align-items-center gap-2 py-3 @(isChat ? "active" : "")">
+
+                <i class="bi bi-chat-dots"></i>
+                <span>Tin nhắn hỗ trợ</span>
+
+            </a>
+
+            <a href="#"
+               class="nav-link d-flex align-items-center gap-2 py-3">
+
+                <i class="bi bi-bell"></i>
+                <span>Thông báo</span>
+
+            </a>
+
+        </nav>
+    }
+</aside>

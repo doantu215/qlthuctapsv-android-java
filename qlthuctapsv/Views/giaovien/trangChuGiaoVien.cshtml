@@ -1,0 +1,299 @@
+
+@using Microsoft.AspNetCore.Http
+
+@{
+    ViewData["Title"] = "Trang chủ Giáo viên";
+    Layout = "~/Views/giaovien/layout/layoutgiaovien.cshtml";
+
+    var tenDangNhap = Context.Session.GetString("TenDangNhapGiaoVien") ?? "Giáo viên";
+    var maTaiKhoan = Context.Session.GetInt32("MaTaiKhoanGiaoVien");
+}
+
+<!-- TIÊU ĐỀ TRANG -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold m-0 text-dark">
+            Xin chào, @tenDangNhap!
+        </h4>
+        <span class="text-muted small">
+            Chào mừng bạn đến với hệ thống quản lý quá trình thực tập sinh viên.
+        </span>
+    </div>
+
+    <span class="text-muted">
+        <i class="bi bi-calendar3 me-1"></i>
+        @DateTime.Now.ToString("dd/MM/yyyy")
+    </span>
+</div>
+
+<!-- 4 THẺ THỐNG KÊ TỔNG QUAN -->
+<div class="row g-3 mb-4">
+
+    <!-- Tổng số sinh viên -->
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted fw-normal mb-2">
+                    Tổng số sinh viên
+                </h6>
+
+                <h4 class="fw-bold mb-0 text-primary">
+                    <i class="bi bi-people-fill me-1"></i>
+                    @(ViewBag.SoSinhVien ?? 0)
+                </h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sinh viên đang thực tập -->
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted fw-normal mb-2">
+                    Sinh viên đang thực tập
+                </h6>
+
+                <h4 class="fw-bold mb-0 text-success">
+                    <i class="bi bi-person-workspace me-1"></i>
+                    @(ViewBag.SoSinhVienDangThucTap ?? 0)
+                </h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doanh nghiệp liên kết -->
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted fw-normal mb-2">
+                    Doanh nghiệp liên kết
+                </h6>
+
+                <h4 class="fw-bold mb-0 text-warning">
+                    <i class="bi bi-building me-1"></i>
+                    @(ViewBag.SoDoanhNghiep ?? 0)
+                </h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nhật ký chờ kiểm tra -->
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="text-muted fw-normal mb-2">
+                    Nhật ký chờ kiểm tra
+                </h6>
+
+                <h4 class="fw-bold mb-0 text-danger">
+                    <i class="bi bi-journal-text me-1"></i>
+                    @(ViewBag.SoNhatKyChoDuyet ?? 0)
+                </h4>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- NỘI DUNG 3 CỘT -->
+<div class="row g-4">
+
+    <!-- CỘT 1: THÔNG TIN TÀI KHOẢN GIÁO VIÊN -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+
+            <div class="card-header bg-white py-3">
+                <h6 class="fw-bold m-0 text-dark">
+                    <i class="bi bi-person-badge text-primary me-2"></i>
+                    Thông tin Giáo viên
+                </h6>
+            </div>
+
+            <div class="card-body">
+
+                <ul class="list-group list-group-flush">
+
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Mã tài khoản:</span>
+                        <span class="fw-semibold">
+                            @(maTaiKhoan?.ToString() ?? "Chưa xác định")
+                        </span>
+                    </li>
+
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Tên đăng nhập:</span>
+                        <span class="fw-semibold">
+                            @tenDangNhap
+                        </span>
+                    </li>
+
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Vai trò:</span>
+                        <span class="fw-semibold text-primary">
+                            Giáo viên
+                        </span>
+                    </li>
+
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Ngày truy cập:</span>
+                        <span class="fw-semibold">
+                            @DateTime.Now.ToString("dd/MM/yyyy")
+                        </span>
+                    </li>
+
+                </ul>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- CỘT 2: SINH VIÊN THỰC TẬP MỚI NHẤT -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold m-0 text-dark">
+                    <i class="bi bi-people text-success me-2"></i>
+                    Sinh viên thực tập
+                </h6>
+
+                <a href="#" class="text-decoration-none small">
+                    Xem tất cả
+                </a>
+            </div>
+
+            <div class="card-body p-0">
+
+                <ul class="list-group list-group-flush">
+
+                    <li class="list-group-item py-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold text-dark">
+                                Quản lý sinh viên
+                            </span>
+
+                            <span class="badge bg-primary">
+                                Sinh viên
+                            </span>
+                        </div>
+
+                        <div class="text-muted small">
+                            Quản lý thông tin và danh sách sinh viên.
+                        </div>
+                    </li>
+
+                    <li class="list-group-item py-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold text-dark">
+                                Theo dõi thực tập
+                            </span>
+
+                            <span class="badge bg-success">
+                                Thực tập
+                            </span>
+                        </div>
+
+                        <div class="text-muted small">
+                            Theo dõi quá trình thực tập tại doanh nghiệp.
+                        </div>
+                    </li>
+
+                    <li class="list-group-item py-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold text-dark">
+                                Đánh giá thực tập
+                            </span>
+
+                            <span class="badge bg-warning text-dark">
+                                Đánh giá
+                            </span>
+                        </div>
+
+                        <div class="text-muted small">
+                            Theo dõi và đánh giá kết quả thực tập của sinh viên.
+                        </div>
+                    </li>
+
+                </ul>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- CỘT 3: THÔNG BÁO -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold m-0 text-dark">
+                    <i class="bi bi-bell text-warning me-2"></i>
+                    Thông báo mới
+                </h6>
+
+                <a href="#" class="text-decoration-none small">
+                    Xem tất cả
+                </a>
+            </div>
+
+            <div class="card-body p-0">
+
+                <ul class="list-group list-group-flush">
+
+                    <li class="list-group-item py-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold text-dark text-truncate"
+                                  style="max-width: 150px;">
+                                Quản lý nhật ký thực tập
+                            </span>
+
+                            <small class="text-muted">
+                                Hệ thống
+                            </small>
+                        </div>
+
+                        <div class="text-muted small">
+                            Theo dõi nhật ký thực tập của sinh viên.
+                        </div>
+                    </li>
+
+                    <li class="list-group-item py-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold text-dark text-truncate"
+                                  style="max-width: 150px;">
+                                Đánh giá sinh viên
+                            </span>
+
+                            <small class="text-muted">
+                                Hệ thống
+                            </small>
+                        </div>
+
+                        <div class="text-muted small">
+                            Thực hiện đánh giá kết quả thực tập của sinh viên.
+                        </div>
+                    </li>
+
+                    <li class="list-group-item py-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold text-dark text-truncate"
+                                  style="max-width: 150px;">
+                                Quản lý doanh nghiệp
+                            </span>
+
+                            <small class="text-muted">
+                                Hệ thống
+                            </small>
+                        </div>
+
+                        <div class="text-muted small">
+                            Quản lý thông tin doanh nghiệp tiếp nhận thực tập.
+                        </div>
+                    </li>
+
+                </ul>
+
+            </div>
+        </div>
+    </div>
+
+</div>

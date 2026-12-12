@@ -1,0 +1,84 @@
+
+@using Microsoft.AspNetCore.Http
+@{
+    var currentPath = Context.Request.Path.Value?.TrimEnd('/').ToLowerInvariant() ?? "";
+    var isCongTyLoggedIn = !string.IsNullOrEmpty(Context.Session.GetString("TenDangNhapCongTy"));
+    var isTrangChu = currentPath == "/congty" || currentPath == "";
+    var isCapNhatThongTin = currentPath.StartsWith("/congty/cap-nhat-thong-tin");
+    var isDanhMucViTri = currentPath.StartsWith("/danhmucvitri");
+    var isDangTuyenDung = currentPath.StartsWith("/congty/tuyendung/dang-tuyen-dung");
+    var isTuyenDung = isDanhMucViTri || isDangTuyenDung;
+    var isHoSo = currentPath == "/congty/hoso" || currentPath.StartsWith("/congty/hoso/");
+    var isNhanVienThucTap = currentPath.StartsWith("/congty/nhan-vien-thuc-tap");
+    var isNhiemVu = currentPath == "/congty/nhiem-vu" || currentPath.StartsWith("/congty/nhiem-vu/");
+    var isNhatKy = currentPath == "/congty/nhat-ky" || currentPath.StartsWith("/congty/nhat-ky/");
+    var isDanhGia = currentPath == "/congty/danh-gia" || currentPath.StartsWith("/congty/danh-gia/");
+    var isChat = currentPath == "/congty/chat" || currentPath.StartsWith("/congty/chat/");
+}
+<style>
+.sidebar{width:250px;height:100vh;position:fixed;top:0;left:0;z-index:1000;overflow-y:auto;overflow-x:hidden}
+.sidebar .nav-link{color:#ced4da;transition:background .2s,color .2s}
+.sidebar .nav-link:hover{color:#fff;background:#343a40}
+.sidebar .nav-link.active{color:#fff;background:#0d6efd}
+.sidebar .submenu{background:#191d21}
+.sidebar .submenu .nav-link{padding-left:48px;font-size:14px}
+.sidebar .menu-toggle,.sidebar .menu-toggle:focus,.sidebar .menu-toggle[aria-expanded="true"]{color:#ced4da;background:transparent;border:0;box-shadow:none;text-align:left}
+.sidebar .menu-toggle:hover{color:#fff;background:#343a40}
+.sidebar .menu-toggle.active{color:#fff;background:#343a40}
+.sidebar .menu-toggle .arrow{transition:transform .2s}
+.sidebar .menu-toggle[aria-expanded="true"] .arrow{transform:rotate(180deg)}
+.sidebar::-webkit-scrollbar{width:5px}
+.sidebar::-webkit-scrollbar-thumb{background:#495057;border-radius:10px}
+@@media(max-width:768px){
+    .sidebar{width:70px}
+    .sidebar .brand{font-size:11px!important;padding:15px 2px!important}
+    .sidebar .nav-link,.sidebar .menu-toggle{justify-content:center;padding:15px 5px!important}
+    .sidebar .nav-link span,.sidebar .menu-toggle span,.sidebar .menu-toggle .arrow,.sidebar .submenu,.sidebar .nav-title{display:none!important}
+}
+</style>
+<aside class="sidebar bg-dark text-white">
+    <a href="/congty" class="brand d-block text-center text-white text-decoration-none fw-bold fs-5 py-4 border-bottom border-secondary">
+        <i class="bi bi-building"></i> CỔNG CÔNG TY
+    </a>
+    @if(isCongTyLoggedIn)
+    {
+        <nav class="nav flex-column mt-3">
+            <div class="nav-title px-3 py-2 text-secondary small fw-bold text-uppercase">Quản lý Công ty</div>
+            <a href="/congty" class="nav-link d-flex align-items-center gap-2 py-3 @(isTrangChu ? "active" : "")">
+                <i class="bi bi-house-door"></i><span>Trang chủ</span>
+            </a>
+            <a href="/congty/cap-nhat-thong-tin" class="nav-link d-flex align-items-center gap-2 py-3 @(isCapNhatThongTin ? "active" : "")">
+                <i class="bi bi-building-gear"></i><span>Thông tin Công ty</span>
+            </a>
+            <button class="menu-toggle d-flex align-items-center gap-2 w-100 px-3 py-3 @(isTuyenDung ? "active" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#menuTuyenDung" aria-controls="menuTuyenDung" aria-expanded="@(isTuyenDung ? "true" : "false")">
+                <i class="bi bi-briefcase"></i><span>Tin tuyển dụng</span><i class="bi bi-chevron-down arrow ms-auto"></i>
+            </button>
+            <div class="collapse @(isTuyenDung ? "show" : "") submenu" id="menuTuyenDung">
+                <a href="/danhMucViTri" class="nav-link d-flex align-items-center gap-2 py-3 @(isDanhMucViTri ? "active" : "")">
+                    <i class="bi bi-list-ul"></i><span>Danh mục vị trí</span>
+                </a>
+                <a href="/congty/tuyendung/dang-tuyen-dung" class="nav-link d-flex align-items-center gap-2 py-3 @(isDangTuyenDung ? "active" : "")">
+                    <i class="bi bi-plus-circle"></i><span>Đăng tuyển dụng</span>
+                </a>
+            </div>
+            <a href="/congty/hoso" class="nav-link d-flex align-items-center gap-2 py-3 @(isHoSo ? "active" : "")">
+                <i class="bi bi-people"></i><span>Hồ sơ ứng viên</span>
+            </a>
+            <a href="/congty/nhan-vien-thuc-tap" class="nav-link d-flex align-items-center gap-2 py-3 @(isNhanVienThucTap ? "active" : "")">
+                <i class="bi bi-person-workspace"></i><span>Nhân viên thực tập</span>
+            </a>
+            <a href="/congty/nhiem-vu" class="nav-link d-flex align-items-center gap-2 py-3 @(isNhiemVu ? "active" : "")">
+                <i class="bi bi-list-task"></i><span>Nhiệm vụ</span>
+            </a>
+            <a href="/congty/nhat-ky" class="nav-link d-flex align-items-center gap-2 py-3 @(isNhatKy ? "active" : "")">
+                <i class="bi bi-journal-check"></i><span>Nhật ký thực tập</span>
+            </a>
+            <a href="/congty/danh-gia" class="nav-link d-flex align-items-center gap-2 py-3 @(isDanhGia ? "active" : "")">
+                <i class="bi bi-award"></i><span>Đánh giá thực tập</span>
+            </a>
+            <a href="/congty/chat" class="nav-link d-flex align-items-center gap-2 py-3 @(isChat ? "active" : "")">
+                <i class="bi bi-chat-dots"></i><span>Tin nhắn hỗ trợ</span>
+            </a>
+        </nav>
+    }
+</aside>

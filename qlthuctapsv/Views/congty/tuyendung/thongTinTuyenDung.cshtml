@@ -1,0 +1,572 @@
+@using qlthuctapsv.Models.congty.tuyendung.thongtintuyen
+@model IEnumerable<thongTInTuyenModel>
+
+@{
+    Layout = "~/Views/congty/layout/layoutcongty.cshtml";
+    ViewData["Title"] = "Quản lý thông tin tuyển dụng";
+
+    var danhSachTin = Model?.ToList() ?? new List<thongTInTuyenModel>();
+    var diaDiemCongTy = ViewBag.DiaDiem as string ?? "";
+    if (string.IsNullOrWhiteSpace(diaDiemCongTy) || diaDiemCongTy == "Chưa cập nhật")
+    {
+        var diaChiTuDanhSach = danhSachTin.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x.DiaDiem))?.DiaDiem;
+        if (!string.IsNullOrWhiteSpace(diaChiTuDanhSach))
+        {
+            diaDiemCongTy = diaChiTuDanhSach;
+        }
+    }
+}
+
+<style>
+    #modalThem .modal-dialog,
+    #modalSua .modal-dialog {
+        height: calc(100% - 1rem);
+        max-height: 90vh;
+        margin-top: .5rem;
+        margin-bottom: .5rem;
+    }
+
+    #modalThem .modal-content,
+    #modalSua .modal-content {
+        height: 90vh;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    #modalThem form,
+    #modalSua form {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    #modalThem .modal-header,
+    #modalSua .modal-header,
+    #modalThem .modal-footer,
+    #modalSua .modal-footer {
+        flex: 0 0 auto;
+        background: #fff;
+        position: relative;
+        z-index: 2;
+    }
+
+    #modalThem .modal-body,
+    #modalSua .modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #modalThem .modal-footer,
+    #modalSua .modal-footer {
+        border-top: 1px solid #dee2e6;
+        box-shadow: 0 -2px 8px rgba(0, 0, 0, .04);
+    }
+
+    #modalThem .modal-body::-webkit-scrollbar,
+    #modalSua .modal-body::-webkit-scrollbar {
+        width: 7px;
+    }
+
+    #modalThem .modal-body::-webkit-scrollbar-thumb,
+    #modalSua .modal-body::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 8px;
+    }
+
+    .dia-chi-cong-ty {
+        min-height: 65px;
+        resize: vertical;
+        background-color: #fff;
+    }
+
+    .noi-dung-chi-tiet {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .noi-dung-chi-tiet img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .textarea-noi-dung {
+        min-height: 90px;
+        resize: vertical;
+        white-space: pre-wrap;
+    }
+</style>
+
+<div class="container-fluid p-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+            <h4 class="mb-0 fw-bold">
+                <i class="bi bi-briefcase text-primary me-2"></i>
+                Quản lý thông tin tuyển dụng
+            </h4>
+
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-primary">
+                    @danhSachTin.Count tin tuyển dụng
+                </span>
+
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalThem">
+                    <i class="bi bi-plus-circle me-1"></i>
+                    Thêm tin tuyển dụng
+                </button>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tiêu đề tuyển dụng</th>
+                            <th class="text-center">Số lượng</th>
+                            <th>Mức lương</th>
+                            <th>Địa điểm</th>
+                            <th>Hạn nộp hồ sơ</th>
+                            <th class="text-center">Trạng thái</th>
+                            <th>Ngày đăng</th>
+                            <th class="text-center">Chức năng</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (danhSachTin.Any())
+                        {
+                            foreach (var tin in danhSachTin)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@tin.TieuDe</td>
+                                    <td class="text-center">
+                                        @if (tin.SoLuong <= 0)
+                                        {
+                                            <span class="badge bg-danger">Hết số lượng (0)</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="fw-semibold text-primary">@tin.SoLuong</span>
+                                        }
+                                    </td>
+                                    <td>@(string.IsNullOrEmpty(tin.MucLuong) ? "Thỏa thuận" : tin.MucLuong)</td>
+                                    <td style="min-width:180px; max-width:250px; white-space:normal; overflow-wrap:anywhere">
+                                        @tin.DiaDiem
+                                    </td>
+                                    <td>
+                                        @(tin.HanNopHoSo.HasValue ? tin.HanNopHoSo.Value.ToString("dd/MM/yyyy") : "Không giới hạn")
+                                    </td>
+                                    <td class="text-center">
+                                        @if (tin.TrangThai)
+                                        {
+                                            <span class="badge bg-success">Đang tuyển</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Đã tắt</span>
+                                        }
+                                    </td>
+                                    <td>@tin.NgayDang.ToString("dd/MM/yyyy")</td>
+
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center gap-1">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-info text-white btn-xem"
+                                                    data-tieude="@tin.TieuDe"
+                                                    data-soluong="@tin.SoLuong"
+                                                    data-mucluong="@tin.MucLuong"
+                                                    data-diadiem="@tin.DiaDiem"
+                                                    data-mota="@tin.MoTaCongViec"
+                                                    data-yeucau="@tin.YeuCau"
+                                                    data-quyenloi="@tin.QuyenLoi"
+                                                    data-hannop="@(tin.HanNopHoSo?.ToString("dd/MM/yyyy") ?? "Không giới hạn")"
+                                                    data-trangthai="@(tin.TrangThai ? "Đang tuyển" : "Đã tắt")"
+                                                    data-ngaydang="@tin.NgayDang.ToString("dd/MM/yyyy")"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modalXem">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+
+                                            <button type="button"
+                                                    class="btn btn-sm btn-warning btn-sua"
+                                                    data-id="@tin.MaTinTuyenDung"
+                                                    data-vitri="@tin.MaDanhMucViTri"
+                                                    data-tieude="@tin.TieuDe"
+                                                    data-soluong="@tin.SoLuong"
+                                                    data-mucluong="@tin.MucLuong"
+                                                    data-diadiem="@(string.IsNullOrEmpty(tin.DiaDiem) ? diaDiemCongTy : tin.DiaDiem)"
+                                                    data-mota="@tin.MoTaCongViec"
+                                                    data-yeucau="@tin.YeuCau"
+                                                    data-quyenloi="@tin.QuyenLoi"
+                                                    data-hannop="@(tin.HanNopHoSo?.ToString("yyyy-MM-dd") ?? "")"
+                                                    data-trangthai="@(tin.TrangThai ? "true" : "false")"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modalSua">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+
+                                            <button type="button"
+                                                    class="btn btn-sm btn-danger btn-xoa"
+                                                    data-id="@tin.MaTinTuyenDung"
+                                                    data-tieude="@tin.TieuDe"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modalXoa">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    Chưa có tin tuyển dụng.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalThem" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="formThem" asp-controller="thongTinTuyenDung" asp-action="Them" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-plus-circle text-primary me-2"></i>
+                        Thêm tin tuyển dụng
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Tiêu đề tuyển dụng</label>
+                            <input type="text" name="TieuDe" class="form-control" required />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Danh mục vị trí</label>
+                            <select name="MaDanhMucViTri" class="form-select" required>
+                                <option value="">-- Chọn vị trí --</option>
+                                @if (ViewBag.DanhSachViTri != null)
+                                {
+                                    foreach (var item in ViewBag.DanhSachViTri)
+                                    {
+                                        <option value="@item.MaDanhMucViTri">@item.TenViTri</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Số lượng tuyển</label>
+                            <input type="number" name="SoLuong" class="form-control" min="1" value="1" required />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Mức lương</label>
+                            <input type="text" name="MucLuong" class="form-control" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Trạng thái</label>
+                            <select name="TrangThai" class="form-select">
+                                <option value="true" selected>Đang tuyển</option>
+                                <option value="false">Đã tắt</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Địa chỉ công ty</label>
+                            <textarea class="form-control dia-chi-cong-ty" rows="2" readonly>@diaDiemCongTy</textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Mô tả công việc</label>
+                            <textarea name="MoTaCongViec" class="form-control textarea-noi-dung" rows="4" placeholder="Nhập mô tả công việc..."></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Yêu cầu</label>
+                            <textarea name="YeuCau" class="form-control textarea-noi-dung" rows="4" placeholder="Nhập yêu cầu ứng viên..."></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Quyền lợi</label>
+                            <textarea name="QuyenLoi" class="form-control textarea-noi-dung" rows="4" placeholder="Nhập quyền lợi..."></textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Hạn nộp hồ sơ</label>
+                            <input type="date" name="HanNopHoSo" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>
+                        Thêm tin tuyển dụng
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalXem" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-eye text-info me-2"></i>
+                    Chi tiết tin tuyển dụng
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <h5 id="xemTieuDe" class="fw-bold text-primary mb-3"></h5>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <strong>Số lượng:</strong>
+                        <span id="xemSoLuong"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <strong>Mức lương:</strong>
+                        <span id="xemMucLuong"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <strong>Địa điểm công ty:</strong>
+                        <p id="xemDiaDiem" class="border rounded p-3 mt-2 text-break"></p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <strong>Hạn nộp hồ sơ:</strong>
+                        <span id="xemHanNop"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <strong>Trạng thái:</strong>
+                        <span id="xemTrangThai"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <strong>Ngày đăng:</strong>
+                        <span id="xemNgayDang"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <strong>Mô tả công việc:</strong>
+                        <div id="xemMoTa" class="border rounded p-3 mt-2 noi-dung-chi-tiet"></div>
+                    </div>
+
+                    <div class="col-12">
+                        <strong>Yêu cầu:</strong>
+                        <div id="xemYeuCau" class="border rounded p-3 mt-2 noi-dung-chi-tiet"></div>
+                    </div>
+
+                    <div class="col-12">
+                        <strong>Quyền lợi:</strong>
+                        <div id="xemQuyenLoi" class="border rounded p-3 mt-2 noi-dung-chi-tiet"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalSua" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="formSua" asp-controller="thongTinTuyenDung" asp-action="CapNhat" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-pencil-square text-warning me-2"></i>
+                        Cập nhật tin tuyển dụng
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" name="MaTinTuyenDung" id="suaId" />
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Tiêu đề tuyển dụng</label>
+                            <input type="text" name="TieuDe" id="suaTieuDe" class="form-control" required />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Danh mục vị trí</label>
+                            <select name="MaDanhMucViTri" id="suaViTri" class="form-select" required>
+                                <option value="">-- Chọn vị trí --</option>
+                                @if (ViewBag.DanhSachViTri != null)
+                                {
+                                    foreach (var item in ViewBag.DanhSachViTri)
+                                    {
+                                        <option value="@item.MaDanhMucViTri">@item.TenViTri</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Số lượng tuyển</label>
+                            <input type="number" name="SoLuong" id="suaSoLuong" class="form-control" min="0" required />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Mức lương</label>
+                            <input type="text" name="MucLuong" id="suaMucLuong" class="form-control" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Trạng thái</label>
+                            <select name="TrangThai" id="suaTrangThai" class="form-select">
+                                <option value="true">Đang tuyển</option>
+                                <option value="false">Đã tắt</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Địa chỉ công ty</label>
+                            <textarea id="suaDiaDiem" class="form-control dia-chi-cong-ty" rows="2" readonly>@diaDiemCongTy</textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Mô tả công việc</label>
+                            <textarea name="MoTaCongViec" id="suaMoTa" class="form-control textarea-noi-dung" rows="4" placeholder="Nhập mô tả công việc..."></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Yêu cầu</label>
+                            <textarea name="YeuCau" id="suaYeuCau" class="form-control textarea-noi-dung" rows="4" placeholder="Nhập yêu cầu ứng viên..."></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Quyền lợi</label>
+                            <textarea name="QuyenLoi" id="suaQuyenLoi" class="form-control textarea-noi-dung" rows="4" placeholder="Nhập quyền lợi..."></textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Hạn nộp hồ sơ</label>
+                            <input type="date" name="HanNopHoSo" id="suaHanNop" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-save me-1"></i>
+                        Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalXoa" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-controller="thongTinTuyenDung" asp-action="Xoa" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold text-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Xác nhận xóa
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" name="maTinTuyenDung" id="xoaId" />
+                    Bạn có chắc chắn muốn xóa tin tuyển dụng
+                    <strong id="xoaTieuDe"></strong> không?
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i>
+                        Xóa
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll(".btn-xem").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const data = button.dataset;
+
+            document.getElementById("xemTieuDe").textContent = data.tieude || "";
+            document.getElementById("xemSoLuong").textContent = data.soluong || "";
+            document.getElementById("xemMucLuong").textContent = data.mucluong || "Thỏa thuận";
+            document.getElementById("xemDiaDiem").textContent = data.diadiem || "Chưa cập nhật";
+            document.getElementById("xemHanNop").textContent = data.hannop || "";
+            document.getElementById("xemTrangThai").textContent = data.trangthai || "";
+            document.getElementById("xemNgayDang").textContent = data.ngaydang || "";
+
+            document.getElementById("xemMoTa").textContent = data.mota || "Chưa cập nhật";
+            document.getElementById("xemYeuCau").textContent = data.yeucau || "Chưa cập nhật";
+            document.getElementById("xemQuyenLoi").textContent = data.quyenloi || "Chưa cập nhật";
+        });
+    });
+
+    document.querySelectorAll(".btn-sua").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const data = button.dataset;
+
+            document.getElementById("suaId").value = data.id || "";
+            document.getElementById("suaViTri").value = data.vitri || "";
+            document.getElementById("suaTieuDe").value = data.tieude || "";
+            document.getElementById("suaSoLuong").value = data.soluong || "0";
+            document.getElementById("suaMucLuong").value = data.mucluong || "";
+            document.getElementById("suaDiaDiem").value = data.diadiem || "";
+            document.getElementById("suaHanNop").value = data.hannop || "";
+            document.getElementById("suaTrangThai").value = data.trangthai || "true";
+
+            document.getElementById("suaMoTa").value = data.mota || "";
+            document.getElementById("suaYeuCau").value = data.yeucau || "";
+            document.getElementById("suaQuyenLoi").value = data.quyenloi || "";
+        });
+    });
+
+    document.querySelectorAll(".btn-xoa").forEach(function (button) {
+        button.addEventListener("click", function () {
+            document.getElementById("xoaId").value = button.dataset.id || "";
+            document.getElementById("xoaTieuDe").textContent = button.dataset.tieude || "";
+        });
+    });
+
+    document.getElementById("modalThem").addEventListener("hidden.bs.modal", function () {
+        document.getElementById("formThem").reset();
+    });
+</script>
